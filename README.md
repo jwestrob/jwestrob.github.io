@@ -4,7 +4,7 @@ A small, dependency-free static site. Each main route is its own HTML document:
 
 - `/` — home and one real predicted structure
 - `/about/` — brief bio, work history, and contact details
-- `/projects/` — Sharur, giant proteins, Talea, ELSA, and Gaia
+- `/projects/` — Sharur, giant proteins, Talea, ELSA, Aksha, and Gaia
 - `/publications/` — Google Scholar-backed papers
 - `/art/` — browser experiments, each with a thumbnail in `assets/images/art/`
 

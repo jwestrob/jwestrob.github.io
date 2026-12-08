@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
   <title>Projects · Jacob West-Roberts</title>
-  <meta name="description" content="Sharur, giant proteins, Talea, ELSA, and Gaia: tools for exploring large metagenomic datasets.">
+  <meta name="description" content="Sharur, giant proteins, Talea, ELSA, Aksha, and Gaia: tools for exploring large metagenomic datasets.">
   <link rel="canonical" href="https://jwestrob.github.io/projects/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -40,26 +40,35 @@
         <div class="project-aside">
           <p>Metagenomic research system</p>
           <p>Pre-release</p>
-          <p><a href="/about/#contact">Contact me about access</a></p>
-          </div>
+          <p><a href="https://github.com/jwestrob/Sharur" target="_blank" rel="noopener">Code on GitHub</a></p>
+        </div>
       </header>
       <div class="prose">
         <p>
-          I built Sharur to explore large metagenomic datasets with AI agents.
-          It brings genomic neighborhoods, sequence and structure search, and
-          protein language model embeddings into one queryable system. Sharur
-          passes those embeddings directly to ELSA’s conserved synteny
-          search; see below.
+          I built Sharur so that AI agents can explore large metagenomic
+          datasets. It puts proteins, annotations, genomic neighborhoods, and
+          protein language model embeddings into one database, and gives
+          agents a fixed set of operations for searching, characterizing, and
+          comparing what is there.
         </p>
         <p>
-          Sharur combines system calls from TXSScan and DefenseFinder; PFAM,
-          KOFAM, and HydDB annotations; MinCED CRISPR arrays; and
-          biosynthetic gene cluster results from antiSMASH and GECCO.
+          Sharur ingests Pfam, KOfam, HydDB, VOGdb, and CAZy annotations;
+          system calls from TXSScan and DefenseFinder; MinCED CRISPR arrays;
+          and biosynthetic gene clusters from antiSMASH and GECCO. It passes
+          its embeddings directly to ELSA’s conserved synteny search; see
+          below.
         </p>
         <p>
-          Evidence and replay instructions stay attached to each finding.
-          Independent AI agents can systematically rerun analyses, test
-          falsification criteria, and vet claims before they move forward.
+          Every functional label carries the evidence behind it, and every
+          reported number comes with a query that reproduces it. Agents report
+          the domains they observe separately from named functions, and they
+          name a system only when a curated caller called it. Independent
+          agents can rerun analyses, test falsification criteria, and vet
+          claims before they move forward.
+        </p>
+        <p>
+          It works with any agent that can run shell commands or Python,
+          including Claude Code, Codex, and open-weight models.
         </p>
       </div>
     </article>
@@ -71,7 +80,7 @@
           <p>Omnitrophota</p>
           <p>Preprint, 2023</p>
           <p><a href="https://www.biorxiv.org/content/10.1101/2023.11.21.568195v1" target="_blank" rel="noopener">Read the preprint</a></p>
-          </div>
+        </div>
       </header>
       <div class="prose">
         <p>
@@ -92,8 +101,9 @@
         <h2>Talea</h2>
         <div class="project-aside">
           <p>From sequence to geometry</p>
+          <p>Research software</p>
           <p><a href="https://github.com/jwestrob/Talea" target="_blank" rel="noopener">Code on GitHub</a></p>
-          </div>
+        </div>
       </header>
       <div class="prose">
         <p>
@@ -102,11 +112,18 @@
           from repeating units.
         </p>
         <p>
-          Starting from sequence alone, it locates the repeated region,
-          estimates the length of its repeating unit, and measures whether the
-          units form an open path or close into a loop. That makes it possible
-          to search metagenomes for unusual structures, then choose promising
-          proteins to predict and inspect.
+          The repeats in a solenoid often share almost no sequence identity,
+          so sequence repeat finders miss them, and predicting a structure
+          for every protein in a metagenome is expensive. Talea needs only
+          the amino acid sequence. It ranks proteins by how solenoid-like
+          they are, locates the repeated region, estimates the length of its
+          repeating unit, and measures whether the units form an open path or
+          close into a loop.
+        </p>
+        <p>
+          That makes it possible to search metagenomes for unusual
+          structures, then choose promising proteins to predict and inspect.
+          The name comes from the repeating rhythmic unit in medieval music.
         </p>
       </div>
     </article>
@@ -117,7 +134,7 @@
         <div class="project-aside">
           <p>Genome context</p>
           <p><a href="https://github.com/jwestrob/ELSA" target="_blank" rel="noopener">Code on GitHub</a></p>
-          </div>
+        </div>
       </header>
       <div class="prose">
         <p>
@@ -125,12 +142,43 @@
           language model embeddings as anchors, then join collinear hits into
           syntenic blocks.
         </p>
+        <p>
+          It works on assembled genomes and metagenomes, finds blocks of
+          variable length, and can search for a single locus of interest.
+        </p>
         <dl class="figures">
           <div><dt>Strict operon recall</dt><dd>98.9%</dd></div>
           <div><dt>Ortholog precision</dt><dd>97.1%</dd></div>
           <div><dt>Search recall at 50</dt><dd>99.9%</dd></div>
         </dl>
-        <p class="note figures-caption">Current public benchmark.</p>
+        <p class="note figures-caption">
+          Current public benchmark. Operon recall is measured on
+          experimentally verified E. coli operons, and ortholog precision
+          against OrthoFinder.
+        </p>
+      </div>
+    </article>
+
+    <article class="project" id="aksha">
+      <header>
+        <h2>Aksha</h2>
+        <div class="project-aside">
+          <p>Annotation</p>
+          <p><a href="https://github.com/jwestrob/aksha" target="_blank" rel="noopener">Code on GitHub</a></p>
+        </div>
+      </header>
+      <div class="prose">
+        <p>
+          Aksha is my tool for fast HMM searches across genomes and
+          metagenomes. It is built on HMMER and PyHMMER, and it handles
+          database downloads, score cutoffs, and sequence retrieval in one
+          command.
+        </p>
+        <p>
+          It runs on CPUs and can use an NVIDIA GPU. In a Pfam benchmark on
+          64 cores it finished about 2.4 times faster than MetaCerberus 1.4.
+          Sharur uses Aksha for its HMM annotation.
+        </p>
       </div>
     </article>
 
@@ -141,7 +189,7 @@
           <p>Protein search</p>
           <p>Science Advances, 2025</p>
           <p><a href="https://doi.org/10.1126/sciadv.adv5109" target="_blank" rel="noopener">Read the paper</a></p>
-          </div>
+        </div>
       </header>
       <div class="prose">
         <p>

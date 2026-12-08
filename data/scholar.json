@@ -4,18 +4,18 @@
     "name": "Google Scholar",
     "profileId": "AqcNAskAAAAJ",
     "profileUrl": "https://scholar.google.com/citations?user=AqcNAskAAAAJ&hl=en&pagesize=100",
-    "fetchedAt": "2026-10-26T19:22:34Z",
-    "recordCount": 40,
+    "fetchedAt": "2026-12-08T15:22:10Z",
+    "recordCount": 41,
     "note": "Raw public-profile records. Scholar may list preprints, published versions, and supplements separately."
   },
   "metrics": {
     "citations": {
-      "all": 854,
-      "since2021": 801
+      "all": 909,
+      "since2021": 856
     },
     "hIndex": {
-      "all": 17,
-      "since2021": 17
+      "all": 18,
+      "since2021": 18
     },
     "i10Index": {
       "all": 23,
@@ -24,24 +24,24 @@
   },
   "publications": [
     {
-      "id": "AqcNAskAAAAJ:3fE2CSJIrl8C",
-      "title": "Borgs are giant genetic elements with potential to expand metabolic capacity",
-      "authors": "B Al-Shayeb, MC Schoelmerich, J West-Roberts, LE Valentin-Alvarado, ...",
-      "venue": "Nature 610 (7933), 731-736, 2022",
-      "year": 2022,
-      "citations": 80,
-      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:3fE2CSJIrl8C",
-      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=9456713464190893147"
-    },
-    {
       "id": "AqcNAskAAAAJ:L8Ckcad2t8MC",
       "title": "The OMG dataset: An Open MetaGenomic corpus for mixed-modality genomic language modeling",
       "authors": "A Cornman, J West-Roberts, AP Camargo, S Roux, M Beracochea, ...",
       "venue": "bioRxiv, 2024.08. 14.607850, 2024",
       "year": 2024,
-      "citations": 78,
+      "citations": 92,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:L8Ckcad2t8MC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=9939821903573977288"
+    },
+    {
+      "id": "AqcNAskAAAAJ:3fE2CSJIrl8C",
+      "title": "Borgs are giant genetic elements with potential to expand metabolic capacity",
+      "authors": "B Al-Shayeb, MC Schoelmerich, J West-Roberts, LE Valentin-Alvarado, ...",
+      "venue": "Nature 610 (7933), 731-736, 2022",
+      "year": 2022,
+      "citations": 82,
+      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:3fE2CSJIrl8C",
+      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=9456713464190893147"
     },
     {
       "id": "AqcNAskAAAAJ:dhFuZR0502QC",
@@ -49,19 +49,9 @@
       "authors": "C Greening, PR Cabotaje, LEV Alvarado, PM Leung, H Land, ...",
       "venue": "Cell 187 (13), 3357-3372. e19, 2024",
       "year": 2024,
-      "citations": 73,
+      "citations": 75,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:dhFuZR0502QC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=18432882161635902826"
-    },
-    {
-      "id": "AqcNAskAAAAJ:2osOgNQ5qMEC",
-      "title": "Function of BriC peptide in the pneumococcal competence and virulence portfolio",
-      "authors": "SD Aggarwal, R Eutsey, J West-Roberts, A Domenech, W Xu, IT Abdullah, ...",
-      "venue": "PLoS pathogens 14 (10), e1007328, 2018",
-      "year": 2018,
-      "citations": 57,
-      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:2osOgNQ5qMEC",
-      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7306526437701181833"
     },
     {
       "id": "AqcNAskAAAAJ:Wp0gIr-vW9MC",
@@ -69,9 +59,19 @@
       "authors": "YC Lou, LX Chen, AL Borges, J West-Roberts, BA Firek, MJ Morowitz, ...",
       "venue": "Cell host & microbe 32 (1), 35-47. e6, 2024",
       "year": 2024,
-      "citations": 56,
+      "citations": 58,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:Wp0gIr-vW9MC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16482587620178272966"
+    },
+    {
+      "id": "AqcNAskAAAAJ:2osOgNQ5qMEC",
+      "title": "Function of BriC peptide in the pneumococcal competence and virulence portfolio",
+      "authors": "SD Aggarwal, R Eutsey, J West-Roberts, A Domenech, W Xu, IT Abdullah, ...",
+      "venue": "PLoS pathogens 14 (10), e1007328, 2018",
+      "year": 2018,
+      "citations": 56,
+      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:2osOgNQ5qMEC",
+      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7306526437701181833"
     },
     {
       "id": "AqcNAskAAAAJ:d1gkVwhDpl0C",
@@ -84,12 +84,22 @@
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=15698887659821955468"
     },
     {
+      "id": "AqcNAskAAAAJ:-f6ydRqryjwC",
+      "title": "Gaia: An AI-enabled genomic context–aware platform for protein sequence annotation",
+      "authors": "N Jha, J Kravitz, J West-Roberts, C Lu, AP Camargo, S Roux, A Cornman, ...",
+      "venue": "Science Advances 11 (25), eadv5109, 2025",
+      "year": 2025,
+      "citations": 52,
+      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:-f6ydRqryjwC",
+      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=13176599919590584982"
+    },
+    {
       "id": "AqcNAskAAAAJ:4DMP91E08xMC",
       "title": "Asgard archaea modulate potential methanogenesis substrates in wetland soil",
       "authors": "LE Valentin-Alvarado, KE Appler, V De Anda, MC Schoelmerich, ...",
       "venue": "Nature Communications 15 (1), 6384, 2024",
       "year": 2024,
-      "citations": 47,
+      "citations": 52,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:4DMP91E08xMC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=809577518363207030"
     },
@@ -99,19 +109,9 @@
       "authors": "YC Lou, J Hoff, MR Olm, J West-Roberts, S Diamond, BA Firek, ...",
       "venue": "Microbiome 11 (1), 36, 2023",
       "year": 2023,
-      "citations": 47,
+      "citations": 50,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:0EnyYjriUFMC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2730536152256776729"
-    },
-    {
-      "id": "AqcNAskAAAAJ:-f6ydRqryjwC",
-      "title": "Gaia: An AI-enabled genomic context–aware platform for protein sequence annotation",
-      "authors": "N Jha, J Kravitz, J West-Roberts, C Lu, AP Camargo, S Roux, A Cornman, ...",
-      "venue": "Science Advances 11 (25), eadv5109, 2025",
-      "year": 2025,
-      "citations": 43,
-      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:-f6ydRqryjwC",
-      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=13176599919590584982"
     },
     {
       "id": "AqcNAskAAAAJ:UebtZRa9Y70C",
@@ -119,7 +119,7 @@
       "authors": "JA West-Roberts, PB Matheus-Carnevali, MC Schoelmerich, B Al-Shayeb, ...",
       "venue": "BioRxiv, 2021.08. 23.457424, 2021",
       "year": 2021,
-      "citations": 39,
+      "citations": 40,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:UebtZRa9Y70C",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=15433836066379879916"
     },
@@ -129,19 +129,9 @@
       "authors": "MC Schoelmerich, HT Ouboter, R Sachdeva, PI Penev, Y Amano, ...",
       "venue": "Nature Communications 13 (1), 7085, 2022",
       "year": 2022,
-      "citations": 33,
+      "citations": 34,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:5nxA0vEk-isC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=12869012752794279141"
-    },
-    {
-      "id": "AqcNAskAAAAJ:YOwf2qJgpHMC",
-      "title": "Borg extrachromosomal elements of methane-oxidizing archaea have conserved and expressed genetic repertoires",
-      "authors": "MC Schoelmerich, L Ly, J West-Roberts, LD Shi, C Shen, NS Malvankar, ...",
-      "venue": "Nature Communications 15 (1), 5414, 2024",
-      "year": 2024,
-      "citations": 26,
-      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:YOwf2qJgpHMC",
-      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=959392285105349841"
     },
     {
       "id": "AqcNAskAAAAJ:hqOjcs7Dif8C",
@@ -149,9 +139,19 @@
       "authors": "R Keren, R Méheust, JM Santini, A Thomas, J West-Roberts, JF Banfield, ...",
       "venue": "",
       "year": 2022,
-      "citations": 25,
+      "citations": 28,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:hqOjcs7Dif8C",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=13487166268931529896"
+    },
+    {
+      "id": "AqcNAskAAAAJ:YOwf2qJgpHMC",
+      "title": "Borg extrachromosomal elements of methane-oxidizing archaea have conserved and expressed genetic repertoires",
+      "authors": "MC Schoelmerich, L Ly, J West-Roberts, LD Shi, C Shen, NS Malvankar, ...",
+      "venue": "Nature Communications 15 (1), 5414, 2024",
+      "year": 2024,
+      "citations": 27,
+      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:YOwf2qJgpHMC",
+      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=959392285105349841"
     },
     {
       "id": "AqcNAskAAAAJ:_FxGoFyzp5QC",
@@ -159,7 +159,7 @@
       "authors": "LD Parker, MTR Hawkins, M Camacho‐Sanchez, MG Campana, ...",
       "venue": "Molecular Ecology 29 (21), 4074-4090, 2020",
       "year": 2020,
-      "citations": 23,
+      "citations": 24,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:_FxGoFyzp5QC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16431270345916388178"
     },
@@ -169,7 +169,7 @@
       "authors": "LE Valentin-Alvarado, SC Fakra, AJ Probst, JR Giska, AL Jaffe, ...",
       "venue": "Microbiome 12 (1), 15, 2024",
       "year": 2024,
-      "citations": 21,
+      "citations": 22,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:mVmsd5A6BfQC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=14437458963464482070"
     },
@@ -179,7 +179,7 @@
       "authors": "AK Liu, B Kaeser, LX Chen, J West-Roberts, LJ Taylor-Kearney, A Lavy, ...",
       "venue": "Current Biology 33 (24), 5316-5325. e3, 2023",
       "year": 2023,
-      "citations": 19,
+      "citations": 21,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:qxL8FJ1GzNcC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=14138609119809017748"
     },
@@ -189,9 +189,19 @@
       "authors": "MY Voutsinos, JA West-Roberts, R Sachdeva, JW Moreau, JF Banfield",
       "venue": "BMC biology 22 (1), 41, 2024",
       "year": 2024,
-      "citations": 18,
+      "citations": 20,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:9ZlFYXVOiuMC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=17440379649376048840"
+    },
+    {
+      "id": "AqcNAskAAAAJ:7PzlFSSx8tAC",
+      "title": "Diverse genomic embedding benchmark for functional evaluation across the tree of life",
+      "authors": "J West-Roberts, J Kravitz, N Jha, A Cornman, Y Hwang",
+      "venue": "bioRxiv, 2024.07. 10.602933, 2024",
+      "year": 2024,
+      "citations": 18,
+      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:7PzlFSSx8tAC",
+      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7972057440978765441"
     },
     {
       "id": "AqcNAskAAAAJ:_kc_bZDykSQC",
@@ -202,16 +212,6 @@
       "citations": 15,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:_kc_bZDykSQC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=3484479817417683279"
-    },
-    {
-      "id": "AqcNAskAAAAJ:7PzlFSSx8tAC",
-      "title": "Diverse genomic embedding benchmark for functional evaluation across the tree of life",
-      "authors": "J West-Roberts, J Kravitz, N Jha, A Cornman, Y Hwang",
-      "venue": "bioRxiv, 2024.07. 10.602933, 2024",
-      "year": 2024,
-      "citations": 15,
-      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:7PzlFSSx8tAC",
-      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7972057440978765441"
     },
     {
       "id": "AqcNAskAAAAJ:hC7cP41nSMkC",
@@ -229,9 +229,19 @@
       "authors": "J West-Roberts, L Valentin-Alvarado, S Mullen, R Sachdeva, J Smith, ...",
       "venue": "BioRxiv, 2023.11. 21.568195, 2023",
       "year": 2023,
-      "citations": 14,
+      "citations": 15,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:aqlVkmm33-oC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=11419988099965847011"
+    },
+    {
+      "id": "AqcNAskAAAAJ:Zph67rFs4hoC",
+      "title": "Tandem repeats in giant archaeal Borg elements undergo rapid evolution and create new intrinsically disordered regions in proteins",
+      "authors": "MC Schoelmerich, R Sachdeva, J West-Roberts, L Waldburger, ...",
+      "venue": "Plos Biology 21 (1), e3001980, 2023",
+      "year": 2023,
+      "citations": 13,
+      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:Zph67rFs4hoC",
+      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=11322134070204550038"
     },
     {
       "id": "AqcNAskAAAAJ:Se3iqnhoufwC",
@@ -242,16 +252,6 @@
       "citations": 13,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:Se3iqnhoufwC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=524655251738014156"
-    },
-    {
-      "id": "AqcNAskAAAAJ:Zph67rFs4hoC",
-      "title": "Tandem repeats in giant archaeal Borg elements undergo rapid evolution and create new intrinsically disordered regions in proteins",
-      "authors": "MC Schoelmerich, R Sachdeva, J West-Roberts, L Waldburger, ...",
-      "venue": "Plos Biology 21 (1), e3001980, 2023",
-      "year": 2023,
-      "citations": 12,
-      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:Zph67rFs4hoC",
-      "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=11322134070204550038"
     },
     {
       "id": "AqcNAskAAAAJ:qUcmZB5y_30C",
@@ -299,7 +299,7 @@
       "authors": "N Jha, J Kravitz, J West-Roberts, A Camargo, S Roux, A Cornman, ...",
       "venue": "bioRxiv, 2024.11. 19.624387, 2024",
       "year": 2024,
-      "citations": 3,
+      "citations": 4,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:ZeXyd9-uunAC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4471121870933627465"
     },
@@ -309,7 +309,7 @@
       "authors": "L Yuan, Y Qin, J West-Roberts, K Anantharaman, H Wang, Y Zou, Y Duan, ...",
       "venue": "bioRxiv, 2026",
       "year": 2026,
-      "citations": 1,
+      "citations": 2,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:TQgYirikUcIC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7410513580878436221"
     },
@@ -322,6 +322,16 @@
       "citations": 1,
       "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:ULOm3_A8WrAC",
       "citedByUrl": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16058870398637515938"
+    },
+    {
+      "id": "AqcNAskAAAAJ:iH-uZ7U-co4C",
+      "title": "A distinct class of conjugative megaplasmids is associated with prophages in distantly related bacterial lineages",
+      "authors": "L Yuan, Y Qin, J West-Roberts, K Anantharaman, H Wang, Y Zou, Y Duan, ...",
+      "venue": "Nature Communications, 2026",
+      "year": 2026,
+      "citations": 0,
+      "scholarUrl": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=AqcNAskAAAAJ&pagesize=100&citation_for_view=AqcNAskAAAAJ:iH-uZ7U-co4C",
+      "citedByUrl": "https://scholar.google.com"
     },
     {
       "id": "AqcNAskAAAAJ:r0BpntZqJG4C",
