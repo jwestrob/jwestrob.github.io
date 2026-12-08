@@ -1,18 +1,16 @@
 /*
-  Typeset like a paper: serif text, Helvetica for figure labels and
-  navigation, white page. The one color is the blue that structure
-  predictors use for a confident residue; links share it.
+  Black and gold, typeset like a paper: serif text, Helvetica for figure
+  labels and navigation. Gold is the one accent; it marks links and the
+  most confident parts of the structure.
 */
 
 :root {
-  --paper: #ffffff;
-  --ink: #171b1f;
-  --slate: #5a646c;
-  --rule: #e3e8e9;
-  --wash: #f4f7f8;
-  --blue: #0053d6;
-  --sky: #65cbf3;
-  --mark: #ffdb13;
+  --paper: #000000;
+  --ink: #ece6d6;
+  --slate: #a39c8a;
+  --rule: rgba(236, 230, 214, 0.16);
+  --accent: #d4af37;
+  --accent-bright: #f2cf63;
   --page: min(1120px, calc(100vw - 48px));
   --measure: 40rem;
   --serif: "STIX Two Text", "STIX Two", "Times New Roman", Times, serif;
@@ -31,7 +29,7 @@
 
 html {
   background: var(--paper);
-  color-scheme: light;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -45,6 +43,7 @@ body {
   font-family: var(--serif);
   font-size: 19px;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
@@ -55,23 +54,23 @@ main {
 }
 
 ::selection {
-  background: var(--mark);
-  color: var(--ink);
+  background: var(--accent-bright);
+  color: var(--paper);
 }
 
 a {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+  color: var(--accent-bright);
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -116,7 +115,7 @@ sub {
   left: 8px;
   padding: 8px 12px;
   transform: translateY(-200%);
-  background: var(--ink);
+  background: var(--accent-bright);
   color: var(--paper);
   font-family: var(--sans);
   font-size: 14px;
@@ -194,6 +193,7 @@ figcaption,
 .site-nav a[aria-current="page"] {
   color: var(--ink);
   text-decoration: underline;
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.4em;
 }
@@ -481,7 +481,7 @@ figcaption,
   flex: 1 1 18rem;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid #aab3b9;
+  border: 1px solid rgba(236, 230, 214, 0.38);
   border-radius: 3px;
   background: var(--paper);
   color: var(--ink);
@@ -490,8 +490,8 @@ figcaption,
 }
 
 .filter input:focus {
-  border-color: var(--blue);
-  outline: 2px solid var(--blue);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 0;
 }
 
@@ -519,15 +519,17 @@ figcaption,
   text-wrap: pretty;
 }
 
-/* Long runs of linked titles get a quieter underline. */
+/* Long runs of linked titles stay in the text color; gold is the underline. */
 .paper-title a,
 .entries--papers .entry-name {
-  text-decoration-color: color-mix(in srgb, var(--blue) 30%, transparent);
+  color: var(--ink);
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .paper-title a:hover,
 .entries--papers .entry-name:hover {
-  text-decoration-color: var(--blue);
+  color: var(--accent-bright);
+  text-decoration-color: var(--accent-bright);
 }
 
 .paper-authors {
@@ -634,12 +636,13 @@ figcaption,
   aspect-ratio: 4 / 3;
   background: #000;
   object-fit: cover;
+  outline: 1px solid var(--rule);
 }
 
 .art-list strong {
   display: block;
   margin-top: 10px;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 21px;
   font-weight: 600;
   text-decoration: underline;
@@ -648,7 +651,11 @@ figcaption,
 }
 
 .art-list a:hover strong {
-  text-decoration-thickness: 2px;
+  color: var(--accent-bright);
+}
+
+.art-list a:hover img {
+  outline-color: var(--accent);
 }
 
 .art-list .note {

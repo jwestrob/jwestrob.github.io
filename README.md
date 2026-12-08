@@ -43,8 +43,9 @@ The home page loads one compact C-alpha trace:
 `data/structures/protein-fragment.json`.
 
 The model is drawn with the Canvas 2D API as a line through the alpha
-carbons, colored by per-residue pLDDT in the standard confidence bands. Nearer
-parts of the chain are drawn last, each over a white outline. Desktop gets a
+carbons, colored by per-residue pLDDT in the standard confidence bands (gold above
+90, warm gray from 70 to 90). Nearer
+parts of the chain are drawn last, each over a black outline. Desktop gets a
 slow turn about the model's flattest axis. Phones, reduced-motion devices, and
 low-power machines get a still drawing that turns only when dragged. The raw
 structure payload is about 75 KB.

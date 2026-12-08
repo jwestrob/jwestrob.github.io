@@ -18,13 +18,13 @@ const FEATURED_PAPERS = new Map([
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
-// Confidence bands and colors follow the convention used for predicted
-// structures: dark blue for very high pLDDT down to orange for very low.
+// The standard pLDDT confidence bands, recolored for a black page: gold for
+// very high confidence, warm gray for confident, copper and red below that.
 const PLDDT_BANDS = [
-  { min: 90, rgb: [0, 83, 214], label: "above 90" },
-  { min: 70, rgb: [101, 203, 243], label: "70 to 90" },
-  { min: 50, rgb: [255, 219, 19], label: "50 to 70" },
-  { min: -Infinity, rgb: [255, 125, 69], label: "below 50" },
+  { min: 90, rgb: [242, 200, 72], label: "above 90" },
+  { min: 70, rgb: [168, 160, 143], label: "70 to 90" },
+  { min: 50, rgb: [196, 112, 58], label: "50 to 70" },
+  { min: -Infinity, rgb: [168, 62, 52], label: "below 50" },
 ];
 const CHUNK = 5;
 
@@ -274,14 +274,14 @@ class StructureViewer {
     for (const chunk of order) {
       const near = Math.max(0, Math.min(1, (chunk.depth + 0.85) / 1.7));
       const lineWidth = (1.3 + near * 2.3) * unit;
-      const fade = (1 - near) * 0.42;
+      const fade = (1 - near) * 0.6;
 
-      // A white outline under each chunk separates it from the chain behind.
+      // A black outline under each chunk separates it from the chain behind.
       context.beginPath();
       this.trace(context, chunk.start, chunk.end);
       context.lineCap = "butt";
       context.lineWidth = lineWidth + 4.6 * unit;
-      context.strokeStyle = "#ffffff";
+      context.strokeStyle = "#000000";
       context.stroke();
 
       context.lineCap = "round";
@@ -290,9 +290,9 @@ class StructureViewer {
       for (let i = chunk.start + 1; i <= chunk.end; i += 1) {
         if (i < chunk.end && this.band[i] === this.band[runStart]) continue;
         const [r, g, b] = PLDDT_BANDS[this.band[runStart]].rgb;
-        context.strokeStyle = `rgb(${Math.round(r + (255 - r) * fade)},${Math.round(
-          g + (255 - g) * fade,
-        )},${Math.round(b + (255 - b) * fade)})`;
+        context.strokeStyle = `rgb(${Math.round(r * (1 - fade))},${Math.round(
+          g * (1 - fade),
+        )},${Math.round(b * (1 - fade))})`;
         context.beginPath();
         this.trace(context, runStart, i);
         context.stroke();

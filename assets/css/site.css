@@ -110,11 +110,10 @@ h1 {
 }
 
 .brand {
-  color: #fbf6e8;
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -0.01em
+  color: #ece6d6;
+  font-family: 'STIX Two Text', 'Times New Roman', Times, serif;
+  font-size: 21px;
+  font-weight: 600
 }
 
 .nav {
@@ -124,11 +123,9 @@ h1 {
 }
 
 .nav a {
-  color: #aaa088;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase
+  color: #a39c8a;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 15px
 }
 
 .nav a[aria-current="page"] {
