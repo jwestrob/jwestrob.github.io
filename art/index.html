@@ -3,100 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080705">
-  <title>Generative art · Jacob West-Roberts</title>
-  <meta name="description" content="Generative browser experiments by Jacob West-Roberts.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <title>Art · Jacob West-Roberts</title>
+  <meta name="description" content="Interactive mathematical art by Jacob West-Roberts.">
   <link rel="canonical" href="https://jwestrob.github.io/art/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-open="false">
-    <div class="header-inner">
-      <a class="brand" href="/">Jacob West-Roberts</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-        <a href="/about/">About</a>
-        <a href="/projects/">Projects</a>
-        <a href="/publications/">Papers</a>
-        <a href="/contact/">Contact</a>
-      </nav>
-    </div>
+  <header class="site-header">
+    <p class="brand"><a href="/">Jacob West-Roberts</a></p>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/projects/">Projects</a>
+      <a href="/publications/">Papers</a>
+      <a href="/art/" aria-current="page">Art</a>
+      <a href="/about/">About</a>
+    </nav>
   </header>
 
-  <main class="page" id="main">
-    <header class="page-head split">
-      <p class="label rise">Generative art</p>
-      <div>
-        <h1 class="rise" style="--i:1">A few mathematical toys I made.</h1>
-        <p class="page-lede rise" style="--i:2">Some of these are heavier than the rest of the site, especially on a phone.</p>
-      </div>
+  <main id="main">
+    <header class="page-head">
+      <h1>Art</h1>
+      <p>A few mathematical toys I made. They run in the browser, and some are heavy on a phone.</p>
     </header>
 
-    <section class="section split" aria-labelledby="pieces-heading">
-      <div class="rail">
-        <h2 class="label" id="pieces-heading">Pieces</h2>
-        <p class="rail-note">Five interactive works</p>
-      </div>
-      <div class="art-grid">
-        <a class="plate art-card" href="/heliophase.html">
-          <span class="index-num">01</span>
-          <span>
-            <strong>Heliophase</strong>
-            <span class="art-open">Open <span aria-hidden="true">→</span></span>
-          </span>
+    <ul class="art-list">
+      <li>
+        <a href="/heliophase.html">
+          <img src="/assets/images/art/heliophase.jpg" alt="" width="800" height="600" loading="lazy">
+          <strong>Heliophase</strong>
         </a>
-        <a class="plate art-card" href="/hyperspin.html">
-          <span class="index-num">02</span>
-          <span>
-            <strong>Hyperspin</strong>
-            <span class="art-open">Open <span aria-hidden="true">→</span></span>
-          </span>
+      </li>
+      <li>
+        <a href="/hyperspin.html">
+          <img src="/assets/images/art/hyperspin.jpg" alt="" width="800" height="600" loading="lazy">
+          <strong>Hyperspin</strong>
         </a>
-        <a class="plate art-card" href="/quaternion_julia.html">
-          <span class="index-num">03</span>
-          <span>
-            <strong>Quaternion Julia</strong>
-            <span class="art-open">Open <span aria-hidden="true">→</span></span>
-          </span>
+      </li>
+      <li>
+        <a href="/quaternion_julia.html">
+          <img src="/assets/images/art/quaternion_julia.jpg" alt="" width="800" height="600" loading="lazy">
+          <strong>Quaternion Julia</strong>
         </a>
-        <a class="plate art-card" href="/quasicrystal.html">
-          <span class="index-num">04</span>
-          <span>
-            <strong>Quasicrystal</strong>
-            <span class="art-open">Open <span aria-hidden="true">→</span></span>
-          </span>
+      </li>
+      <li>
+        <a href="/quasicrystal.html">
+          <img src="/assets/images/art/quasicrystal.jpg" alt="" width="800" height="600" loading="lazy">
+          <strong>Quasicrystal</strong>
         </a>
-        <a class="plate art-card" href="/clock_torus.html">
-          <span class="index-num">05</span>
-          <span>
-            <strong>Clock Torus</strong>
-            <span class="art-open">Open <span aria-hidden="true">→</span></span>
-          </span>
+      </li>
+      <li>
+        <a href="/clock_torus.html">
+          <img src="/assets/images/art/clock_torus.jpg" alt="" width="800" height="600" loading="lazy">
+          <strong>Clock Torus</strong>
+          <span class="note">A protein wound on a torus by two angles read from a protein language model.</span>
         </a>
-      </div>
-    </section>
+      </li>
+    </ul>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <a class="footer-brand" href="/">Jacob West-Roberts</a>
-        <p class="footer-sub">Computational biology<br>Banfield Lab · UC Berkeley</p>
-      </div>
-      <nav class="footer-links" aria-label="Elsewhere">
-        <a href="https://github.com/jwestrob" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://scholar.google.com/citations?user=AqcNAskAAAAJ" target="_blank" rel="noopener">Scholar</a>
-        <a href="https://linkedin.com/in/jwestrob" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://orcid.org/0009-0002-3516-2666" target="_blank" rel="noopener">ORCID</a>
-        <a href="/art/">Art</a>
-      </nav>
-      <p class="colophon">© <span id="current-year">2026</span> Jacob West-Roberts · Set in Newsreader and IBM Plex Mono</p>
-    </div>
+    <p>© <span id="current-year">2026</span> Jacob West-Roberts, Banfield Lab, UC Berkeley</p>
+    <nav aria-label="Elsewhere">
+      <a href="mailto:jacobwestroberts@gmail.com">Email</a>
+      <a href="https://github.com/jwestrob" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://scholar.google.com/citations?user=AqcNAskAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
+      <a href="https://linkedin.com/in/jwestrob" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://orcid.org/0009-0002-3516-2666" target="_blank" rel="noopener">ORCID</a>
+    </nav>
   </footer>
   <script type="module" src="/js/site.js"></script>
 </body>

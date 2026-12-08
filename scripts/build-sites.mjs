@@ -29,6 +29,7 @@ const PUBLIC_FILES = [
   "hyperspin.html",
   "quaternion_julia.html",
   "quasicrystal.html",
+  "clock_torus.html",
   "_headers",
 ];
 
@@ -47,6 +48,7 @@ const PUBLIC_DIRECTORIES = [
   "assets/css",
   "assets/js",
   "assets/poster",
+  "assets/images",
 ];
 
 await rm(DIST, { recursive: true, force: true });

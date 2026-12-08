@@ -4,52 +4,39 @@ const GAIA_PAPER_ID = "AqcNAskAAAAJ:-f6ydRqryjwC";
 const FEATURED_PAPERS = new Map([
   [
     GAIA_PAPER_ID,
-    { rank: 0, label: "Co-first author · Science Advances" },
+    { rank: 0 },
   ],
   [
     "AqcNAskAAAAJ:aqlVkmm33-oC",
-    { rank: 1, label: "First author · bioRxiv" },
+    { rank: 1 },
   ],
   [
     "AqcNAskAAAAJ:UebtZRa9Y70C",
-    { rank: 2, label: "First author · bioRxiv" },
+    { rank: 2 },
   ],
 ]);
 
 const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-function setupNavigation() {
-  const header = $(".site-header");
-  const toggle = $(".nav-toggle");
-  const nav = $(".site-nav");
-  if (!header || !toggle || !nav) return;
-
-  toggle.addEventListener("click", () => {
-    const open = header.dataset.open !== "true";
-    header.dataset.open = String(open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.textContent = open ? "Close" : "Menu";
-  });
-
-  nav.addEventListener("click", () => {
-    header.dataset.open = "false";
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.textContent = "Menu";
-  });
-}
+// Confidence bands and colors follow the convention used for predicted
+// structures: dark blue for very high pLDDT down to orange for very low.
+const PLDDT_BANDS = [
+  { min: 90, rgb: [0, 83, 214], label: "above 90" },
+  { min: 70, rgb: [101, 203, 243], label: "70 to 90" },
+  { min: 50, rgb: [255, 219, 19], label: "50 to 70" },
+  { min: -Infinity, rgb: [255, 125, 69], label: "below 50" },
+];
+const CHUNK = 5;
 
 class StructureViewer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.context = canvas.getContext("2d", { alpha: false });
+    this.context = canvas.getContext("2d");
     this.loading = $("#structure-loading");
-    this.status = $("#structure-status");
-    this.angleReadout = $("#structure-angle");
-    this.angleText = "";
     this.model = null;
-    this.rotationX = -0.12;
-    this.rotationY = 0.56;
+    this.rotationX = -0.5;
+    this.rotationY = 0.3;
+    this.spin = 0;
     this.dragging = false;
     this.dragOrigin = null;
     this.visible = true;
@@ -84,15 +71,45 @@ class StructureViewer {
       const response = await fetch(STRUCTURE_URL);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       this.model = await response.json();
+      this.prepare();
       this.loading.hidden = true;
-      this.updateReadouts();
       this.resize();
-      this.updateStatus();
       this.updateAnimation();
     } catch (error) {
-      this.loading.textContent = "Structure unavailable";
-      this.drawFallback();
+      this.loading.textContent = "The structure did not load. Reload the page to try again.";
       console.warn("Structure:", error);
+    }
+  }
+
+  prepare() {
+    const points = this.model.points;
+    const count = points.length;
+    this.count = count;
+    this.coords = alignToPrincipalAxes(points);
+    this.band = new Uint8Array(count);
+    for (let i = 0; i < count; i += 1) {
+      this.band[i] = PLDDT_BANDS.findIndex((band) => points[i][3] >= band.min);
+    }
+    this.sx = new Float32Array(count);
+    this.sy = new Float32Array(count);
+    this.sz = new Float32Array(count);
+    this.chunks = [];
+    for (let start = 0; start < count; start += CHUNK) {
+      this.chunks.push({ start, end: Math.min(start + CHUNK, count), depth: 0 });
+    }
+
+    const key = $("#structure-key");
+    if (key) {
+      const present = new Set(this.band);
+      key.replaceChildren(
+        ...PLDDT_BANDS.flatMap((band, index) => {
+          if (!present.has(index)) return [];
+          const item = document.createElement("span");
+          item.style.setProperty("--swatch", `rgb(${band.rgb.join(",")})`);
+          item.textContent = band.label;
+          return [item];
+        }),
+      );
     }
   }
 
@@ -139,48 +156,13 @@ class StructureViewer {
       this.draw();
     });
 
-    const onMediaChange = (query, callback) => {
-      if (query.addEventListener) query.addEventListener("change", callback);
-      else query.addListener(callback);
-    };
-    onMediaChange(this.mobileQuery, () => {
-      this.updateStatus();
+    const onChange = () => {
       this.resize();
       this.updateAnimation();
-    });
-    onMediaChange(this.reducedQuery, () => {
-      this.updateStatus();
-      this.updateAnimation();
-    });
+    };
+    this.mobileQuery.addEventListener("change", onChange);
+    this.reducedQuery.addEventListener("change", onChange);
     document.addEventListener("visibilitychange", () => this.updateAnimation());
-  }
-
-  updateReadouts() {
-    const residues = $("#structure-residues");
-    if (residues && Number.isFinite(this.model.residueCount)) {
-      residues.textContent = this.model.residueCount.toLocaleString("en-US");
-    }
-    const plddt = $("#structure-plddt");
-    if (plddt && Number.isFinite(this.model.confidence?.mean)) {
-      plddt.textContent = this.model.confidence.mean.toFixed(1);
-    }
-  }
-
-  updateAngle() {
-    if (!this.angleReadout) return;
-    const degrees = ((((this.rotationY * 180) / Math.PI) % 360) + 360) % 360;
-    const text = `${degrees.toFixed(1)}°`;
-    if (text !== this.angleText) {
-      this.angleReadout.textContent = text;
-      this.angleText = text;
-    }
-  }
-
-  updateStatus() {
-    if (!this.status) return;
-    this.status.textContent = this.staticMode
-      ? "drag to rotate · animation off"
-      : "slow rotation · drag to rotate";
   }
 
   updateAnimation() {
@@ -201,8 +183,11 @@ class StructureViewer {
     if (this.staticMode || !this.visible || document.hidden || !this.model) {
       return;
     }
-    if (time - this.lastFrame >= 1000 / 18) {
-      this.rotationY += 0.0034;
+    const elapsed = this.lastFrame ? time - this.lastFrame : 0;
+    if (!this.lastFrame) this.lastFrame = time;
+    if (elapsed >= 1000 / 30) {
+      // One turn takes a little under two minutes; a drag pauses it.
+      if (!this.dragging) this.spin += 0.00006 * Math.min(elapsed, 100);
       this.lastFrame = time;
       this.draw();
     }
@@ -211,9 +196,10 @@ class StructureViewer {
 
   resize() {
     const rect = this.canvas.parentElement.getBoundingClientRect();
-    const dpr = this.staticMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.4);
-    const width = Math.max(300, Math.round(rect.width * dpr));
-    const height = Math.max(300, Math.round(rect.height * dpr));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(240, Math.round(rect.width * dpr));
+    const height = Math.max(240, Math.round(rect.height * dpr));
+    this.dpr = dpr;
     if (this.canvas.width !== width || this.canvas.height !== height) {
       this.canvas.width = width;
       this.canvas.height = height;
@@ -221,112 +207,159 @@ class StructureViewer {
     this.draw();
   }
 
-  project(point, width, height) {
-    const [x0, y0, z0] = point;
+  projectAll(width, height) {
+    const coords = this.coords;
+    const cs = Math.cos(this.spin);
+    const ss = Math.sin(this.spin);
     const cy = Math.cos(this.rotationY);
     const sy = Math.sin(this.rotationY);
     const cx = Math.cos(this.rotationX);
     const sx = Math.sin(this.rotationX);
-    const x1 = x0 * cy + z0 * sy;
-    const z1 = -x0 * sy + z0 * cy;
-    const y1 = y0 * cx - z1 * sx;
-    const z2 = y0 * sx + z1 * cx;
-    const perspective = 2.8 / (2.8 + z2 * 0.58);
-    const scale = Math.min(width, height) * 0.42;
-    return [
-      width * 0.5 + x1 * scale * perspective,
-      height * 0.5 - y1 * scale * perspective,
-      z2,
-    ];
+    const scale = Math.min(width, height) * 0.47;
+    for (let i = 0; i < this.count; i += 1) {
+      // Turn the model about its own flattest axis, then apply the view.
+      const x0 = coords[i * 3] * cs - coords[i * 3 + 1] * ss;
+      const y0 = coords[i * 3] * ss + coords[i * 3 + 1] * cs;
+      const z0 = coords[i * 3 + 2];
+      const x1 = x0 * cy + z0 * sy;
+      const z1 = -x0 * sy + z0 * cy;
+      const y1 = y0 * cx - z1 * sx;
+      const z2 = y0 * sx + z1 * cx;
+      // Larger z2 is nearer the viewer and is drawn larger.
+      const perspective = 2.8 / (2.8 - z2 * 0.58);
+      this.sx[i] = width * 0.5 + x1 * scale * perspective;
+      this.sy[i] = height * 0.5 - y1 * scale * perspective;
+      this.sz[i] = z2;
+    }
+  }
+
+  // The chain is drawn as a smooth curve through the midpoints between
+  // neighboring residues. Each chunk begins and ends on a midpoint, where
+  // the curve is locally straight, so chunks meet without notches.
+  trace(context, from, to) {
+    const { sx, sy, count } = this;
+    if (from === 0) context.moveTo(sx[0], sy[0]);
+    else context.moveTo((sx[from - 1] + sx[from]) / 2, (sy[from - 1] + sy[from]) / 2);
+    for (let i = from; i < to; i += 1) {
+      if (i === count - 1) context.lineTo(sx[i], sy[i]);
+      else {
+        context.quadraticCurveTo(
+          sx[i],
+          sy[i],
+          (sx[i] + sx[i + 1]) / 2,
+          (sy[i] + sy[i + 1]) / 2,
+        );
+      }
+    }
   }
 
   draw() {
-    if (!this.context || !this.canvas.width || !this.canvas.height) return;
-    if (!this.model) {
-      this.drawFallback();
-      return;
-    }
-
     const context = this.context;
     const width = this.canvas.width;
     const height = this.canvas.height;
-    context.fillStyle = "#0b0905";
-    context.fillRect(0, 0, width, height);
-    this.drawGrid(context, width, height);
+    if (!context || !width || !height) return;
+    context.clearRect(0, 0, width, height);
+    if (!this.model) return;
 
-    const points = this.model.points;
-    const stride = this.staticMode ? 2 : 1;
-    let previous = this.project(points[0], width, height);
+    this.projectAll(width, height);
+    for (const chunk of this.chunks) {
+      let sum = 0;
+      for (let i = chunk.start; i < chunk.end; i += 1) sum += this.sz[i];
+      chunk.depth = sum / (chunk.end - chunk.start);
+    }
+    const order = [...this.chunks].sort((a, b) => a.depth - b.depth);
+    const unit = (this.dpr || 1) * Math.min(1, Math.min(width, height) / (560 * (this.dpr || 1)) + 0.25);
 
-    context.save();
-    context.lineCap = "round";
     context.lineJoin = "round";
-    for (let i = stride; i < points.length; i += stride) {
-      const current = this.project(points[i], width, height);
-      const depth = Math.max(0, Math.min(1, (current[2] + 1) / 2));
-      context.strokeStyle = `rgba(${176 + Math.round(depth * 68)},${
-        128 + Math.round(depth * 62)
-      },${48 + Math.round(depth * 65)},${0.28 + depth * 0.67})`;
-      context.lineWidth = 0.8 + depth * 1.25;
-      context.beginPath();
-      context.moveTo(previous[0], previous[1]);
-      context.lineTo(current[0], current[1]);
-      context.stroke();
-      previous = current;
-    }
-    context.restore();
-    this.updateAngle();
-  }
+    for (const chunk of order) {
+      const near = Math.max(0, Math.min(1, (chunk.depth + 0.85) / 1.7));
+      const lineWidth = (1.3 + near * 2.3) * unit;
+      const fade = (1 - near) * 0.42;
 
-  drawGrid(context, width, height) {
-    const spacing = Math.max(42, Math.round(Math.min(width, height) / 8));
-    context.save();
-    context.strokeStyle = "rgba(205,164,79,0.055)";
-    context.lineWidth = 1;
-    for (let x = width % spacing; x < width; x += spacing) {
+      // A white outline under each chunk separates it from the chain behind.
       context.beginPath();
-      context.moveTo(x, 0);
-      context.lineTo(x, height);
+      this.trace(context, chunk.start, chunk.end);
+      context.lineCap = "butt";
+      context.lineWidth = lineWidth + 4.6 * unit;
+      context.strokeStyle = "#ffffff";
       context.stroke();
-    }
-    for (let y = height % spacing; y < height; y += spacing) {
-      context.beginPath();
-      context.moveTo(0, y);
-      context.lineTo(width, y);
-      context.stroke();
-    }
-    context.restore();
-  }
 
-  drawFallback() {
-    if (!this.context) return;
-    this.context.fillStyle = "#0b0905";
-    this.context.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      context.lineCap = "round";
+      context.lineWidth = lineWidth;
+      let runStart = chunk.start;
+      for (let i = chunk.start + 1; i <= chunk.end; i += 1) {
+        if (i < chunk.end && this.band[i] === this.band[runStart]) continue;
+        const [r, g, b] = PLDDT_BANDS[this.band[runStart]].rgb;
+        context.strokeStyle = `rgb(${Math.round(r + (255 - r) * fade)},${Math.round(
+          g + (255 - g) * fade,
+        )},${Math.round(b + (255 - b) * fade)})`;
+        context.beginPath();
+        this.trace(context, runStart, i);
+        context.stroke();
+        runStart = i;
+      }
+    }
   }
+}
+
+// Rotate the coordinates so the model's longest direction is x and its
+// flattest direction is z. A ring or a sheet then faces the viewer.
+function alignToPrincipalAxes(points) {
+  const count = points.length;
+  const mean = [0, 0, 0];
+  for (const point of points) for (let k = 0; k < 3; k += 1) mean[k] += point[k] / count;
+  const cov = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (const point of points) {
+    for (let a = 0; a < 3; a += 1) {
+      for (let b = 0; b < 3; b += 1) {
+        cov[a][b] += ((point[a] - mean[a]) * (point[b] - mean[b])) / count;
+      }
+    }
+  }
+  const leading = (matrix) => {
+    let v = [0.577, 0.577, 0.577];
+    let value = 0;
+    for (let step = 0; step < 80; step += 1) {
+      const next = matrix.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+      value = Math.hypot(...next) || 1;
+      v = next.map((x) => x / value);
+    }
+    return [v, value];
+  };
+  const [first, value] = leading(cov);
+  const deflated = cov.map((row, a) => row.map((x, b) => x - value * first[a] * first[b]));
+  let [second] = leading(deflated);
+  const along = second[0] * first[0] + second[1] * first[1] + second[2] * first[2];
+  second = second.map((x, k) => x - along * first[k]);
+  const norm = Math.hypot(...second) || 1;
+  second = second.map((x) => x / norm);
+  const third = [
+    first[1] * second[2] - first[2] * second[1],
+    first[2] * second[0] - first[0] * second[2],
+    first[0] * second[1] - first[1] * second[0],
+  ];
+  const coords = new Float32Array(count * 3);
+  points.forEach((point, i) => {
+    const d = [point[0] - mean[0], point[1] - mean[1], point[2] - mean[2]];
+    coords[i * 3] = d[0] * first[0] + d[1] * first[1] + d[2] * first[2];
+    coords[i * 3 + 1] = d[0] * second[0] + d[1] * second[1] + d[2] * second[2];
+    coords[i * 3 + 2] = d[0] * third[0] + d[1] * third[1] + d[2] * third[2];
+  });
+  return coords;
 }
 
 class PublicationFeed {
   constructor(root) {
     this.root = root;
     this.records = [];
-    this.limit = 12;
     this.query = "";
     this.list = $("#paper-list", root);
-    this.more = $("#paper-more", root);
-    this.bind();
-    this.load();
-  }
-
-  bind() {
-    $("#paper-query", this.root)?.addEventListener("input", (event) => {
+    this.count = $("#paper-count", root);
+    $("#paper-query", root)?.addEventListener("input", (event) => {
       this.query = event.target.value.trim().toLocaleLowerCase();
-      this.limit = 12;
       this.render();
     });
-    this.more?.addEventListener("click", () => {
-      this.limit = Number.POSITIVE_INFINITY;
-      this.render();
-    });
+    this.load();
   }
 
   async load() {
@@ -335,48 +368,24 @@ class PublicationFeed {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       this.records = data.publications || [];
-      this.renderMetrics(data);
+      this.renderSource(data);
       this.render();
     } catch (error) {
       this.list.replaceChildren(this.errorElement());
-      this.more.hidden = true;
       console.warn("Papers:", error);
     }
   }
 
-  renderMetrics(data) {
-    const figures = $("#scholar-figures", this.root);
-    if (figures && data.metrics) {
-      const items = [
-        ["Citations", data.metrics.citations?.all],
-        ["h-index", data.metrics.hIndex?.all],
-        ["i10-index", data.metrics.i10Index?.all],
-        ["Scholar records", this.records.length],
-      ].filter(([, value]) => Number.isFinite(value));
-      figures.replaceChildren(
-        ...items.map(([label, value]) => {
-          const group = document.createElement("div");
-          const term = document.createElement("dt");
-          term.className = "figure-label";
-          term.textContent = label;
-          const detail = document.createElement("dd");
-          detail.className = "figure-value";
-          detail.textContent = value.toLocaleString("en-US");
-          group.append(term, detail);
-          return group;
-        }),
-      );
-    }
-
+  renderSource(data) {
     const updated = $("#scholar-updated", this.root);
     const fetched = new Date(data.source?.fetchedAt);
     if (updated && !Number.isNaN(fetched.getTime())) {
-      updated.textContent = `Updated ${fetched.toLocaleDateString("en-US", {
+      updated.textContent = `Last refreshed ${fetched.toLocaleDateString("en-US", {
         year: "numeric",
-        month: "short",
+        month: "long",
         day: "numeric",
         timeZone: "UTC",
-      })}`;
+      })}.`;
     }
   }
 
@@ -405,157 +414,84 @@ class PublicationFeed {
           a.title.localeCompare(b.title),
       );
 
-    const shownFeatured = featured.slice(0, this.limit);
-    const shownRest = rest.slice(0, Math.max(0, this.limit - shownFeatured.length));
     const groups = [];
-    if (shownFeatured.length) {
-      groups.push(
-        this.groupElement({
-          label: "Selected",
-          note: plural(featured.length, "paper"),
-          records: shownFeatured,
-        }),
-      );
-    }
-
+    if (featured.length) groups.push(this.groupElement("Selected", featured));
     const byYear = new Map();
-    for (const record of shownRest) {
+    for (const record of rest) {
       const year = record.year || "Undated";
       if (!byYear.has(year)) byYear.set(year, []);
       byYear.get(year).push(record);
     }
     for (const [year, records] of byYear) {
-      const total = rest.filter((record) => (record.year || "Undated") === year).length;
-      groups.push(this.groupElement({ year, note: plural(total, "paper"), records }));
+      groups.push(this.groupElement(String(year), records));
     }
+    this.list.replaceChildren(...groups);
 
-    const total = featured.length + rest.length;
-    const shown = shownFeatured.length + shownRest.length;
-    this.list.replaceChildren(this.listHead(shown, total), ...groups);
-    this.more.hidden = shown >= total;
-    if (!this.more.hidden) this.more.textContent = `Show all ${total} papers`;
-    if (!total) {
-      const empty = document.createElement("p");
-      empty.className = "noscript-note";
-      empty.textContent = "Try another search.";
-      this.list.append(empty);
+    const total = filtered.length;
+    if (this.count) {
+      if (!this.query) this.count.textContent = plural(total, "record");
+      else if (total) this.count.textContent = `${total} of ${this.records.length} match`;
+      else this.count.textContent = "No papers match. Try a shorter search.";
     }
   }
 
-  listHead(shown, total) {
-    const head = document.createElement("div");
-    head.className = "split paper-list-head";
-    const main = document.createElement("div");
-    main.className = "paper-list-head-main";
-    const count = document.createElement("span");
-    if (this.query) count.textContent = `${total} ${total === 1 ? "match" : "matches"}`;
-    else if (shown < total) count.textContent = `${shown} of ${total} shown`;
-    else count.textContent = plural(total, "paper");
-    const cited = document.createElement("span");
-    cited.textContent = "Cited by";
-    main.append(count, cited);
-    head.append(document.createElement("div"), main);
-    return head;
-  }
-
-  groupElement({ label, year, note, records }) {
+  groupElement(heading, records) {
     const section = document.createElement("section");
-    section.className = "section split paper-group";
-
-    const rail = document.createElement("div");
-    rail.className = "rail";
-    const heading = document.createElement("h2");
-    if (year) {
-      heading.className = "paper-group-year";
-      heading.textContent = year;
-    } else {
-      heading.className = "label";
-      heading.textContent = label;
-    }
-    const count = document.createElement("p");
-    count.className = "rail-note";
-    count.textContent = note;
-    rail.append(heading, count);
-
-    const rows = document.createElement("div");
-    rows.className = "paper-rows";
-    rows.append(...records.map((record) => this.paperElement(record)));
-    section.append(rail, rows);
+    section.className = "paper-group";
+    const title = document.createElement("h2");
+    title.textContent = heading;
+    section.append(title, ...records.map((record) => this.paperElement(record)));
     return section;
   }
 
   paperElement(record) {
     const article = document.createElement("article");
     article.className = "paper";
-    const featured = FEATURED_PAPERS.get(record.id);
 
-    const copy = document.createElement("div");
-    if (featured) {
-      const contribution = document.createElement("p");
-      contribution.className = "paper-contribution";
-      contribution.textContent = featured.label;
-      copy.append(contribution);
-    }
     const title = document.createElement("a");
-    title.className = "paper-title";
     title.href = record.scholarUrl || PROFILE_URL;
     title.target = "_blank";
     title.rel = "noopener";
     title.textContent = record.title;
-    copy.append(title);
+    const heading = document.createElement("h3");
+    heading.className = "paper-title";
+    heading.append(title);
+    article.append(heading);
 
     if (record.authors) {
       const authors = document.createElement("p");
       authors.className = "paper-authors";
       this.appendAuthors(authors, record.authors, record.id);
-      copy.append(authors);
-      if (record.id === GAIA_PAPER_ID) {
-        const equalContribution = document.createElement("p");
-        equalContribution.className = "paper-equal-contribution";
-        const marker = document.createElement("sup");
-        marker.textContent = "*";
-        equalContribution.append(marker, " Equal contribution");
-        copy.append(equalContribution);
-      }
-    }
-    if (record.venue) {
-      const venue = document.createElement("p");
-      venue.className = "paper-venue";
-      venue.textContent = record.venue;
-      copy.append(venue);
+      if (record.id === GAIA_PAPER_ID) authors.append(" (* equal contribution)");
+      article.append(authors);
     }
 
+    const meta = document.createElement("p");
+    meta.className = "paper-meta";
+    if (record.venue) meta.append(record.venue);
     const citations = record.citations || 0;
-    const cites =
-      citations > 0 && record.citedByUrl
-        ? document.createElement("a")
-        : document.createElement("div");
-    cites.className = "paper-cites";
-    if (citations > 0) {
-      const value = document.createElement("span");
-      value.textContent = citations.toLocaleString("en-US");
-      cites.append(value);
-    }
-    if (cites.tagName === "A") {
+    if (citations > 0 && record.citedByUrl) {
+      const cites = document.createElement("a");
       cites.href = record.citedByUrl;
       cites.target = "_blank";
       cites.rel = "noopener";
+      cites.textContent = `Cited by ${citations.toLocaleString("en-US")}`;
+      meta.append(cites);
     }
-
-    article.append(copy, cites);
+    if (meta.childNodes.length) article.append(meta);
     return article;
   }
 
   appendAuthors(element, authorText, recordId) {
     const isGaia = recordId === GAIA_PAPER_ID;
     const namePattern = isGaia
-      ? /\b(?:N Jha|J Kravitz|(?:JA|J)\s+West-Roberts)\b/g
-      : /\b(?:JA|J)\s+West-Roberts\b/g;
+      ? /\b(?:N Jha|J Kravitz|(?:JA|J)\s+West[-\u2010]Roberts)\b/g
+      : /\b(?:JA|J)\s+West[-\u2010]Roberts\b/g;
     let cursor = 0;
     let jacobFound = false;
     for (const match of authorText.matchAll(namePattern)) {
       element.append(authorText.slice(cursor, match.index));
-      const isJacob = /^(?:JA|J)\s+West-Roberts$/.test(match[0]);
+      const isJacob = /^(?:JA|J)\s+West[-\u2010]Roberts$/.test(match[0]);
       jacobFound ||= isJacob;
       if (isJacob) {
         const name = document.createElement("strong");
@@ -564,18 +500,12 @@ class PublicationFeed {
       } else {
         element.append(match[0]);
       }
-      if (isGaia) {
-        const marker = document.createElement("sup");
-        marker.className = "equal-contribution-marker";
-        marker.setAttribute("aria-hidden", "true");
-        marker.textContent = "*";
-        element.append(marker);
-      }
+      if (isGaia) element.append("*");
       cursor = match.index + match[0].length;
     }
     element.append(authorText.slice(cursor));
     if (!jacobFound) {
-      element.append(" · ");
+      element.append(" ");
       const name = document.createElement("strong");
       name.textContent = "Jacob West-Roberts";
       element.append(name);
@@ -585,12 +515,11 @@ class PublicationFeed {
   errorElement() {
     const paragraph = document.createElement("p");
     paragraph.className = "noscript-note";
-    paragraph.append("See ");
+    paragraph.append("The paper list did not load. ");
     const link = document.createElement("a");
     link.href = PROFILE_URL;
-    link.textContent = "Google Scholar";
+    link.textContent = "Google Scholar has the full list.";
     paragraph.append(link);
-    paragraph.append(" for the publication list.");
     return paragraph;
   }
 }
@@ -599,27 +528,7 @@ function plural(count, noun) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-function setupCopyEmail() {
-  const button = $("#copy-email");
-  const status = $("#copy-status");
-  if (!button || !status) return;
-  let timer = null;
-  button.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.email);
-      status.textContent = "Copied";
-    } catch {
-      status.textContent = "Select the address to copy it";
-    }
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      status.textContent = "";
-    }, 2400);
-  });
-}
-
-setupNavigation();
 if ($("#structure-canvas")) new StructureViewer($("#structure-canvas"));
 if ($("#papers-page")) new PublicationFeed($("#papers-page"));
-setupCopyEmail();
-$("#current-year").textContent = String(new Date().getFullYear());
+const year = $("#current-year");
+if (year) year.textContent = String(new Date().getFullYear());

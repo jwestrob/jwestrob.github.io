@@ -3,11 +3,12 @@
 A small, dependency-free static site. Each main route is its own HTML document:
 
 - `/` — home and one real predicted structure
-- `/about/` — brief bio
+- `/about/` — brief bio, work history, and contact details
 - `/projects/` — Sharur, giant proteins, Talea, ELSA, and Gaia
 - `/publications/` — Google Scholar-backed papers
-- `/contact/` — email and profile links
-- `/art/` — older browser experiments
+- `/art/` — browser experiments, each with a thumbnail in `assets/images/art/`
+
+`/contact/` redirects to the contact section of `/about/`.
 
 There is no single-page router and no framework. Normal links load normal pages.
 
@@ -41,11 +42,12 @@ record link directly to that Scholar result.
 The home page loads one compact C-alpha trace:
 `data/structures/protein-fragment.json`.
 
-The model is drawn with the Canvas 2D API. Desktop gets a slow, capped
-18-frame-per-second rotation. Phones, reduced-motion devices, and low-power
-machines get a static drawing that rotates only when dragged. Mobile also caps
-the pixel ratio at 1 and draws every other point. The raw structure payload is
-about 75 KB.
+The model is drawn with the Canvas 2D API as a line through the alpha
+carbons, colored by per-residue pLDDT in the standard confidence bands. Nearer
+parts of the chain are drawn last, each over a white outline. Desktop gets a
+slow turn about the model's flattest axis. Phones, reduced-motion devices, and
+low-power machines get a still drawing that turns only when dragged. The raw
+structure payload is about 75 KB.
 
 To prepare another trace from a Protenix mmCIF:
 
