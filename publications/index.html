@@ -34,11 +34,22 @@
       <p>Papers and preprints across microbial genomics, metagenomics, and biological machine learning.</p>
     </header>
 
-    <div id="papers-page">
-      <div class="filter">
-        <label class="sr-only" for="paper-query">Filter papers</label>
-        <input type="search" id="paper-query" placeholder="Filter by title, author, journal, or year" autocomplete="off">
+    <div id="papers-page" class="papers">
+      <div class="papers-side">
+        <div class="filter">
+          <label class="sr-only" for="paper-query">Filter papers</label>
+          <input type="search" id="paper-query" placeholder="Title, author, journal, year" autocomplete="off">
+        </div>
         <p class="filter-count" id="paper-count" aria-live="polite"></p>
+        <nav aria-label="Jump to a year">
+          <ul class="year-index" id="year-index"></ul>
+        </nav>
+        <p class="note paper-source">
+          These records come from my
+          <a href="https://scholar.google.com/citations?user=AqcNAskAAAAJ" target="_blank" rel="noopener">Google Scholar profile</a>,
+          which lists some preprints and their published versions separately.
+          <span id="scholar-updated"></span>
+        </p>
       </div>
 
       <div id="paper-list">
@@ -48,13 +59,6 @@
           </p>
         </noscript>
       </div>
-
-      <p class="note paper-source">
-        These records come from my
-        <a href="https://scholar.google.com/citations?user=AqcNAskAAAAJ" target="_blank" rel="noopener">Google Scholar profile</a>,
-        which lists some preprints and their published versions separately.
-        <span id="scholar-updated"></span>
-      </p>
     </div>
   </main>
 

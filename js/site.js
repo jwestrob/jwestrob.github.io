@@ -355,6 +355,7 @@ class PublicationFeed {
     this.query = "";
     this.list = $("#paper-list", root);
     this.count = $("#paper-count", root);
+    this.years = $("#year-index", root);
     $("#paper-query", root)?.addEventListener("input", (event) => {
       this.query = event.target.value.trim().toLocaleLowerCase();
       this.render();
@@ -426,6 +427,18 @@ class PublicationFeed {
       groups.push(this.groupElement(String(year), records));
     }
     this.list.replaceChildren(...groups);
+    this.years?.replaceChildren(
+      ...groups.map((group) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = `#${group.id}`;
+        link.textContent = group.dataset.heading;
+        const count = document.createElement("span");
+        count.textContent = group.dataset.count;
+        item.append(link, count);
+        return item;
+      }),
+    );
 
     const total = filtered.length;
     if (this.count) {
@@ -438,6 +451,9 @@ class PublicationFeed {
   groupElement(heading, records) {
     const section = document.createElement("section");
     section.className = "paper-group";
+    section.id = `papers-${heading.toLowerCase()}`;
+    section.dataset.heading = heading;
+    section.dataset.count = String(records.length);
     const title = document.createElement("h2");
     title.textContent = heading;
     section.append(title, ...records.map((record) => this.paperElement(record)));
