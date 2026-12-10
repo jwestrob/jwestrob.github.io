@@ -39,16 +39,29 @@ record link directly to that Scholar result.
 
 ## Structure
 
-The home page loads one compact C-alpha trace:
-`data/structures/protein-fragment.json`.
+The home page loads one compact C-alpha trace,
+`data/structures/protein-fragment.json`, and draws it twice with the Canvas 2D
+API. Both drawings are colored by per-residue pLDDT (gold above 90, warm gray
+from 70 to 90).
 
-The model is drawn with the Canvas 2D API as a line through the alpha
-carbons, colored by per-residue pLDDT in the standard confidence bands (gold above
-90, warm gray from 70 to 90). Nearer
-parts of the chain are drawn last, each over a black outline. Desktop gets a
-slow turn about the model's flattest axis. Phones, reduced-motion devices, and
-low-power machines get a still drawing that turns only when dragged. The raw
-structure payload is about 75 KB.
+- **The chain in three dimensions.** A line through the alpha carbons, with
+  nearer parts drawn last over a black outline and a blurred copy behind for
+  glow. On a first visit the chain draws itself from one end to the other;
+  `#notrace` in the address, an in-site link back to the home page, or a
+  reduced-motion setting starts with it drawn. Desktop then gets a slow turn
+  about the model's flattest axis. Phones and low-power machines hold still
+  until dragged.
+- **The contact frieze.** The same chain laid flat: each mark is a pair of
+  residues within 8 Å that sit 4 to 48 apart in sequence, placed at their
+  midpoint and raised by their separation. The repeat length in the caption is
+  measured in the browser from this pattern.
+
+Pointing at either drawing marks the same residue on the other. The scale bar
+is derived from the 3.8 Å spacing of neighboring alpha carbons.
+
+`python3 scripts/make_frieze.py` (numpy and Pillow) renders the frieze as
+still images for the footer strip and the Projects page. Rerun it after
+replacing the structure.
 
 To prepare another trace from a Protenix mmCIF:
 

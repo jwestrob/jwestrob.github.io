@@ -71,6 +71,21 @@
           including Claude Code, Codex, and open-weight models.
         </p>
       </div>
+      <figure class="project-figure">
+        <pre class="code"><code><span class="k">from</span> sharur.operators <span class="k">import</span> Sharur
+
+b = Sharur(<span class="s">"data/my_dataset/sharur.duckdb"</span>, read_only=<span class="k">True</span>)
+
+b.describe()                                          <span class="c"># what the dataset holds</span>
+giants = b.search_by_predicates(has=[<span class="s">"giant"</span>, <span class="s">"unannotated"</span>])
+
+b.card(protein_id)                                    <span class="c"># bounded protein summary</span>
+b.why(protein_id, <span class="s">"sam_binding"</span>)                      <span class="c"># evidence paths for one predicate</span>
+b.get_neighborhood(protein_id, window=10, all_annotations=<span class="k">True</span>)
+b.search_architecture(<span class="s">"Big_* {5,} . VWA"</span>)             <span class="c"># ordered-domain pattern search</span>
+similar = b.find_similar(protein_id, k=20)            <span class="c"># embedding similarity</span></code></pre>
+        <figcaption>Some of the operations an agent can call, from the project README.</figcaption>
+      </figure>
     </article>
 
     <article class="project" id="giant-proteins">
@@ -94,6 +109,15 @@
           assembly, gene-calling, and structure-prediction artifacts.
         </p>
       </div>
+      <figure class="project-figure">
+        <img src="/assets/images/frieze-detail.png" alt="Six nearly identical clusters of marks in a row. Each cluster is four upright strokes with a small flourish." width="1840" height="208" loading="lazy">
+        <figcaption>
+          Six repeats from one giant protein, drawn as on the
+          <a href="/">home page</a>: each mark is a pair of residues that
+          touch in the predicted fold. An upright stroke is two stretches of
+          chain lying side by side and running in opposite directions.
+        </figcaption>
+      </figure>
     </article>
 
     <article class="project" id="talea">
@@ -180,6 +204,27 @@
           Sharur uses Aksha for its HMM annotation.
         </p>
       </div>
+      <figure class="project-figure">
+        <dl class="bars">
+          <div>
+            <dt>MetaCerberus 1.4, 64 cores</dt>
+            <dd style="--share: 1">11 min 34 s</dd>
+          </div>
+          <div class="is-own">
+            <dt>Aksha, 64 cores</dt>
+            <dd style="--share: 0.412">4 min 46 s</dd>
+          </div>
+          <div class="is-own">
+            <dt>Aksha, 64 cores and one H200 GPU</dt>
+            <dd style="--share: 0.316">3 min 39 s</dd>
+          </div>
+        </dl>
+        <figcaption>
+          Time to search 300,186 proteins against 27,481 Pfam models. The
+          two tools apply different thresholds and output rules, and the GPU
+          run used a different host, so this compares whole workflows.
+        </figcaption>
+      </figure>
     </article>
 
     <article class="project" id="gaia">

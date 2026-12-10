@@ -17,6 +17,7 @@ const SERVER = join(DIST, "server");
 
 const PUBLIC_FILES = [
   "index.html",
+  "404.html",
   "styles.css",
   "robots.txt",
   "sitemap.xml",

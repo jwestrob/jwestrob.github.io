@@ -12,7 +12,11 @@
   <meta property="og:title" content="Jacob West-Roberts · Computational Biology">
   <meta property="og:description" content="Metagenomics, protein structure, comparative genomics, and AI-assisted biological research.">
   <meta property="og:url" content="https://jwestrob.github.io/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://jwestrob.github.io/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A predicted protein structure drawn in gold on black: one chain closing a ring, above a frieze of its repeating contact pattern.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -55,7 +59,7 @@
   </header>
 
   <main id="main">
-    <section class="intro">
+    <section class="hero">
       <div class="intro-copy">
         <p class="lede">
           I work on microbes, massive datasets, and the kind of proteins that
@@ -76,16 +80,31 @@
         </p>
       </div>
 
-      <figure class="structure">
+      <figure class="protein">
         <div class="structure-stage">
-          <canvas id="structure-canvas" width="720" height="720" tabindex="0" aria-label="Predicted structure of a 2,000-residue protein segment, drawn as a line through its alpha carbons. Drag or use the arrow keys to rotate."></canvas>
+          <canvas id="structure-glow" aria-hidden="true"></canvas>
+          <canvas id="structure-canvas" width="720" height="720" tabindex="0" aria-label="Predicted structure of a 2,000-residue protein segment, drawn as a line through its alpha carbons. The chain closes one ring. Drag or use the arrow keys to rotate."></canvas>
+          <span class="scale-bar" id="scale-bar" hidden></span>
           <p class="structure-loading" id="structure-loading" role="status">Loading the structure</p>
         </div>
+        <div class="frieze">
+          <canvas id="frieze-canvas" width="1240" height="90" tabindex="0" role="slider" aria-label="Position along the chain, shown on a map of which residues touch" aria-valuemin="1" aria-valuemax="2000" aria-valuenow="1"></canvas>
+        </div>
         <figcaption>
-          A 2,000-residue segment of one unusually large protein, predicted
-          with Protenix and drawn as a line through its alpha carbons. Drag to
-          rotate. Color shows prediction confidence (pLDDT):
-          <span class="key" id="structure-key"></span>
+          <p>
+            A 2,000-residue segment of one unusually large protein, as
+            predicted by Protenix. The chain winds once around and closes a
+            ring. Below it, the same chain is laid flat: each mark is a pair
+            of residues that touch in the fold, placed at their midpoint
+            along the chain and raised by how far apart they sit in the
+            sequence. The same figure recurs about every
+            <span data-measure="period">70</span> residues. Point at either
+            drawing to find the same place on the other.
+          </p>
+          <p class="figure-side">
+            <span>Prediction confidence (pLDDT) <span class="key" id="structure-key"></span></span>
+            <span class="readout" id="figure-readout" aria-live="polite"></span>
+          </p>
         </figcaption>
       </figure>
     </section>

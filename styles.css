@@ -33,6 +33,7 @@
 html {
   background: var(--paper);
   color-scheme: dark;
+  scrollbar-color: #4a4230 var(--paper);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -45,6 +46,7 @@ body {
   color: var(--ink);
   font-family: var(--serif);
   font-size: 20px;
+  font-variant-numeric: oldstyle-nums;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -204,10 +206,26 @@ figcaption,
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 32px;
-  padding: 22px 0 36px;
-  margin: 88px auto 0;
-  border-top: 1px solid var(--gold-rule);
+  padding: 0 0 36px;
+  margin: 76px auto 0;
   color: var(--slate);
+}
+
+/* The footer's top rule carries the contact frieze from the home page as a
+   still strip, at the scale the home page draws it. */
+.site-footer::before {
+  flex: 0 0 100%;
+  height: 59px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.8);
+  background: url("/assets/images/frieze.png") left bottom / 1240px auto no-repeat;
+  content: "";
+  opacity: 0.52;
+}
+
+/* The home page draws the frieze live, so its footer keeps only the rule. */
+body:has(.hero) .site-footer::before {
+  height: 0;
 }
 
 .site-footer p {
@@ -232,51 +250,72 @@ figcaption,
 /* Home                                                                 */
 /* ------------------------------------------------------------------ */
 
-.intro {
+.hero {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
   align-items: center;
-  gap: 24px var(--gap);
-  padding: 28px 0 0;
+  column-gap: var(--gap);
+  padding-top: 24px;
+}
+
+.intro-copy {
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .lede {
-  font-size: clamp(34px, 4.3vw, 62px);
+  font-size: clamp(34px, 4.2vw, 60px);
   letter-spacing: -0.015em;
-  line-height: 1.1;
+  line-height: 1.09;
   text-wrap: balance;
 }
 
 .intro-copy p + p {
-  max-width: 33rem;
+  max-width: 31rem;
   margin-top: 30px;
   font-size: 21px;
 }
 
 .intro-copy .intro-links {
   display: flex;
+  max-width: none;
   flex-wrap: wrap;
   gap: 4px 24px;
   font-family: var(--sans);
   font-size: 16px;
 }
 
-.structure {
-  min-width: 0;
-  margin: 0;
+/* The figure's three parts sit directly on the hero grid. */
+.protein {
+  display: contents;
 }
 
 .structure-stage {
   position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  width: min(100%, max(380px, 100vh - 280px));
   aspect-ratio: 1;
-  /* The drawing has no frame, so let it run a little past the column. */
-  margin: -8px -40px -16px -24px;
+  justify-self: center;
 }
 
+#structure-glow,
 #structure-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* A soft copy of the drawing behind itself, so the gold reads as lit. */
+#structure-glow {
+  filter: blur(14px) saturate(1.25);
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+#structure-canvas {
   cursor: grab;
   touch-action: pan-y;
 }
@@ -299,16 +338,73 @@ figcaption,
   display: none;
 }
 
-.structure figcaption {
-  max-width: 38rem;
-  margin-left: auto;
+.scale-bar {
+  position: absolute;
+  bottom: 5%;
+  left: 3%;
+  padding-bottom: 9px;
+  color: var(--slate);
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.scale-bar::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  border: 1px solid var(--slate);
+  border-top: 0;
+  content: "";
+}
+
+.frieze {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 6px;
+}
+
+#frieze-canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.protein figcaption {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  grid-template-columns: minmax(0, 50rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px var(--gap);
+  margin-top: 14px;
+}
+
+.figure-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 0;
+  text-align: right;
+}
+
+.readout {
+  min-height: 1.5em;
+  color: var(--accent-bright);
+  font-variant-numeric: tabular-nums;
 }
 
 .key {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px 14px;
-  margin-left: 4px;
+  margin-left: 6px;
   white-space: nowrap;
 }
 
@@ -429,6 +525,18 @@ figcaption,
   padding: 56px 0 48px;
 }
 
+.lede,
+.page-head h1,
+.page-head p,
+.row-name,
+.row-title,
+.project h2,
+.paper-group h2,
+.timeline,
+.code {
+  font-variant-numeric: lining-nums;
+}
+
 .page-head h1 {
   font-size: clamp(38px, 4vw, 54px);
   letter-spacing: -0.015em;
@@ -491,6 +599,98 @@ figcaption,
 .project .prose > p:first-child {
   font-size: 24px;
   line-height: 1.42;
+}
+
+/* A figure under a project's text: an image, a chart, or code. */
+
+.project-figure {
+  grid-column: 2;
+  min-width: 0;
+  margin: 14px 0 0;
+}
+
+.project-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.project-figure figcaption {
+  max-width: 46rem;
+  margin-top: 12px;
+}
+
+.code {
+  padding: 20px 22px;
+  margin: 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--accent);
+  color: var(--ink);
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.75;
+  tab-size: 4;
+}
+
+.code code {
+  font: inherit;
+}
+
+.code .c {
+  color: var(--slate);
+}
+
+.code .s {
+  color: var(--accent-bright);
+}
+
+.code .k {
+  color: var(--accent);
+}
+
+/* Horizontal bars: label, bar, value. The comparator is gray; ours is gold. */
+
+.bars {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.bars div {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 18px;
+}
+
+.bars dt {
+  color: var(--slate);
+}
+
+.bars dd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bars dd::before {
+  width: calc(var(--share) * (100% - 7.5rem));
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: #8d8676;
+  content: "";
+}
+
+.bars .is-own dd::before {
+  background: var(--accent);
 }
 
 .figures {
@@ -807,7 +1007,7 @@ figcaption,
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 980px) {
-  .intro,
+  .hero,
   .about,
   .papers,
   .project,
@@ -815,13 +1015,28 @@ figcaption,
     grid-template-columns: 1fr;
   }
 
-  .structure-stage {
-    max-width: 36rem;
-    margin: 0 auto;
+  .hero {
+    padding-top: 32px;
   }
 
-  .structure figcaption {
-    margin-left: 0;
+  .structure-stage {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(100%, 36rem);
+  }
+
+  .frieze {
+    grid-row: 3;
+  }
+
+  .protein figcaption {
+    grid-row: 4;
+    grid-template-columns: 1fr;
+  }
+
+  .figure-side {
+    align-items: flex-start;
+    text-align: left;
   }
 
   .row {
@@ -847,6 +1062,21 @@ figcaption,
 
   .papers-side {
     position: static;
+  }
+
+  .project-figure {
+    grid-column: 1;
+  }
+
+  /* Three repeats at a legible size instead of six squeezed small. */
+  .project-figure img {
+    height: 96px;
+    object-fit: cover;
+    object-position: left bottom;
+  }
+
+  .bars div {
+    grid-template-columns: 1fr;
   }
 
   .year-index {

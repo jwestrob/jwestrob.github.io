@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Dev-only HTTP server: same as `python3 -m http.server` but sends
-Cache-Control: no-store on *.js, *.css, *.mjs, and *.html so the
+Cache-Control: no-store on *.js, *.css, *.mjs, *.json, and *.html so the
 module cache doesn't serve a stale pages.js when you edit it.
 
 Usage:  python3 scripts/devserve.py 8000
@@ -12,7 +12,7 @@ import sys
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
-        if self.path.rsplit('?', 1)[0].endswith(('.js', '.mjs', '.css', '.html', '/')):
+        if self.path.rsplit('?', 1)[0].endswith(('.js', '.mjs', '.css', '.html', '.json', '/')):
             self.send_header('Cache-Control', 'no-store, max-age=0')
         super().end_headers()
 
