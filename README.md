@@ -70,6 +70,16 @@ python3 scripts/prepare_structure.py MODEL.cif data/structures/model.json \
   --id model --label "Protein label" --segment "chunk 001"
 ```
 
+## Quaternion Julia
+
+`quaternion_julia.html` is the page and its controls; `assets/js/julia.js` holds
+the mathematics, the shader, and the map from a sequence to a shape. The piece
+draws a cheaper picture at reduced resolution while anything moves, then
+refines in bands once it is at rest and stops drawing when it has converged.
+The address keeps the current shape (`#c=…&w=…`), `#still` starts paused,
+and `#about` or `#sequence` opens a panel. `window.piece` is there for the
+console.
+
 ## Checks
 
 ```bash
