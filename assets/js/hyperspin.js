@@ -411,6 +411,7 @@ export class Hyperspin {
       g.setAttribute('aSide', strip.side);
       g.setIndex(strip.index);
       for (const [name, attribute] of Object.entries(attributes)) g.setAttribute(name, attribute);
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 8);
       return g;
     };
     this.threads = geometry({

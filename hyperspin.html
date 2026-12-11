@@ -241,14 +241,16 @@
         }
 
         // Center the picture in whatever the two panels leave free.
-        function fitStage() {
+        function fitStage(event) {
             const wide = innerWidth >= 1100;
-            const left = wide ? $('about').getBoundingClientRect().right + 10 : 0;
+            const notes = $('about-details').open ? $('about') : document.querySelector('#about .lede');
+            const left = wide ? notes.getBoundingClientRect().right + 16 : 0;
             const right = wide ? innerWidth - gui.domElement.getBoundingClientRect().left + 10 : 0;
             piece.setInsets(left, right);
-            piece.frame();
+            if (event?.type !== 'toggle') piece.frame(); // opening the notes moves the picture aside and keeps its zoom
         }
         addEventListener('resize', fitStage);
+        $('about-details').addEventListener('toggle', fitStage);
         fitStage();
 
         addEventListener('keydown', (event) => {

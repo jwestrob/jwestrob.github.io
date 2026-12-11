@@ -1,77 +1,31 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <title>Heliophase — Jacob West‑Roberts</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0A0A0A" />
-    <link rel="icon" href="assets/poster/hero-poster.jpg">
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Two waves on a sphere of gold sequins. Each sequin leans with the slope of the surface and flashes when it catches a lamp." />
+    <link rel="canonical" href="https://jwestrob.github.io/heliophase.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@400..700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/site.css" />
-    <style>
-        /* Visualization Styles */
-        html,
-        body {
-            margin: 0;
-            height: 100%;
-            background: #000;
-            overflow: hidden;
-        }
-
-        canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 0;
-        }
-
-        #msg {
-            position: fixed;
-            top: calc(var(--header-h) + 20px);
-            left: 10px;
-            color: #ffe;
-            text-shadow: 0 0 5px #000;
-            font-family: monospace;
-            z-index: 10;
-            pointer-events: none;
-        }
-
-        /* Ensure header sits on top */
-        .site-header {
-            z-index: 100;
-            background: rgba(10, 10, 10, 0.8);
-            backdrop-filter: blur(12px);
-        }
-
-        /* Fix lil-gui position */
-        .lil-gui.root {
-            top: calc(var(--header-h) + 10px) !important;
-        }
-    </style>
-
-    <!-- —— IMPORT MAP —— -->
+    <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/piece.css" />
     <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.164.0/build/three.module.js",
-        "three/addons/MarchingCubes": "https://cdn.jsdelivr.net/npm/three@0.164.0/examples/jsm/objects/MarchingCubes.js",
-        "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.18.2/dist/lil-gui.esm.min.js"
-      }
-    }
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.164.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.0/examples/jsm/",
+                "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.18.2/dist/lil-gui.esm.min.js"
+            }
+        }
     </script>
-
-    <!-- CCapture (via jsDelivr) -->
-    <script src="https://cdn.jsdelivr.net/npm/ccapture.js@1.1.0/build/CCapture.all.min.js"></script>
 </head>
 
 <body>
-    <header id="site-header" class="site-header" role="banner">
+    <header id="site-header" class="site-header">
         <div class="header-inner">
             <a class="brand" href="/">Jacob West-Roberts</a>
             <nav class="nav" aria-label="Primary">
@@ -83,164 +37,200 @@
         </div>
     </header>
 
-    <div id="msg">Press [R] to record 6s GIF</div>
-    <canvas id="c"></canvas>
+    <canvas id="c" role="img" aria-label="A sphere covered in small gold discs that ripple and glitter as two waves travel around it"></canvas>
+
+    <aside id="about" aria-label="About this piece">
+        <p class="kicker">Heliophase</p>
+        <p class="lede">Two waves on a sphere of gold sequins. Each sequin leans with the slope of the surface and flashes when it catches a lamp.</p>
+
+        <details id="about-details">
+            <summary>About this piece</summary>
+            <div class="body">
+                <h2>What you are looking at</h2>
+                <p>A sphere covered in thousands of small gold discs. Two waves run over it, and each disc rides the surface: it rises on a crest, sinks in a trough, and leans with the slope between them.</p>
+                <p>A disc flashes when its lean sends the reflection of a lamp toward you. Sunlight glitters on water for the same reason, and the glitter here marks the same thing: the places where the surface has exactly the right slope.</p>
+
+                <h2>The waves</h2>
+                <p>Each wave is a spherical harmonic, one of the natural vibrations of a sphere. A bell rings in patterns like these, and so does the Sun, where they are measured by helioseismology.</p>
+                <p>A harmonic is named by two whole numbers. The degree <var>l</var> counts its nodal lines, the curves where the surface stays still. The order <var>m</var> says how many of those lines run from pole to pole, and the rest are circles of latitude.</p>
+                <p>The picture adds two harmonics. Each travels around the axis at its own rate, so the two fall in and out of step and the pattern keeps changing.</p>
+
+                <h2>The sunflower</h2>
+                <p>The discs are set the way a sunflower sets its seeds. Going from one pole to the other, each disc is turned from the one before by the golden angle, about 137.5°. That angle spreads them evenly over the whole sphere, and the spirals you can pick out are the ones in a sunflower head.</p>
+
+                <h2>The math</h2>
+                <p>A spherical harmonic is a wave in longitude times a profile in latitude:</p>
+                <span class="eq"><var>Y</var><sub><var>l</var></sub><sup><var>m</var></sup>(<var>θ</var>, <var>φ</var>) = <var>N</var><sub><var>lm</var></sub> <var>P</var><sub><var>l</var></sub><sup><var>m</var></sup>(cos <var>θ</var>) e<sup>i<var>mφ</var></sup></span>
+                <p>The surface is a sphere whose radius follows the sum of two of them, each turning at its own rate <var>Ω</var>:</p>
+                <span class="eq"><var>r</var> = 1 + <var>A</var> Re[cos <var>χ</var> <var>Y</var>₁(<var>θ</var>, <var>φ</var> − <var>Ω</var>₁<var>t</var>) + sin <var>χ</var> <var>Y</var>₂(<var>θ</var>, <var>φ</var> − <var>Ω</var>₂<var>t</var>)]</span>
+                <p>Each disc faces along the normal of that surface,</p>
+                <span class="eq"><var>n</var> ∝ <var>r</var> r̂ − ∂<sub><var>θ</var></sub><var>r</var> θ̂ − (1 / sin <var>θ</var>) ∂<sub><var>φ</var></sub><var>r</var> φ̂</span>
+                <p>and disc number <var>k</var> of <var>N</var> sits at</p>
+                <span class="eq">cos <var>θ</var><sub><var>k</var></sub> = 1 − (2<var>k</var> + 1) / <var>N</var>,  <var>φ</var><sub><var>k</var></sub> = <var>k</var> π (3 − √5)</span>
+
+                <h2>Controls</h2>
+                <ul>
+                    <li>Drag to turn the sphere; scroll or pinch to zoom. The space bar starts and stops the motion.</li>
+                    <li><b>First wave</b> and <b>second wave</b> set the degree and order of each harmonic. A negative order travels the other way.</li>
+                    <li><b>Mix</b> is the share of the second wave, and <b>height</b> is how far the waves lift the surface.</li>
+                    <li><b>Drift</b> is how fast each wave travels around the axis. <b>Sway</b> lets the mix rock back and forth.</li>
+                    <li>Under <b>Look</b>, <b>rounding</b> domes each disc so it holds a small highlight, and <b>finish</b> runs from mirror to satin.</li>
+                </ul>
+                <p class="small">Drawn with three.js.</p>
+            </div>
+        </details>
+    </aside>
+
+    <div id="status" role="status"></div>
 
     <script type="module">
-        /* ───────────────── IMPORTS ───────────────── */
-        import * as THREE from 'three';
-        import { MarchingCubes } from 'three/addons/MarchingCubes';
         import GUI from 'lil-gui';
+        import { Heliophase, DEFAULTS } from './assets/js/heliophase.js';
+        import { announcer, readAddress, addressWriter, savePicture, copyAddress, Film, prefersStill } from './assets/js/piece.js';
 
-        /* ───────────────── PARAMETERS ───────────────── */
-        const P = {
-            l: 18, m1: 12, m2: 9, amp: 0.5, lambda: 0,
-            rotSpeed: 1e-5, pts: 3000, lineWidth: 2,
-            phaseColor: true, gifSec: 6, fps: 60
+        // Pairs of waves worth starting from.
+        const PRESETS = {
+            'Braid': { first: [18, 12], second: [18, 9], mix: 0.5, amp: 0.06 },
+            'Pillow': { first: [8, 4], second: [8, -4], mix: 0.5, amp: 0.08 },
+            'Lantern': { first: [10, 10], second: [10, -10], mix: 0.5, amp: 0.08 },
+            'Crown': { first: [12, 0], second: [12, 12], mix: 0.5, amp: 0.07 },
+            'Quilt': { first: [14, 7], second: [21, 14], mix: 0.4, amp: 0.06 },
+            'Hive': { first: [24, 1], second: [24, -1], mix: 0.5, amp: 0.05 },
+            'Swell': { first: [6, 3], second: [9, 6], mix: 0.45, amp: 0.09 },
+            'Glitter': { first: [30, 24], second: [30, 18], mix: 0.5, amp: 0.035 },
         };
 
-        /* ───────────────── MATH UTILS ───────────────── */
-        const F = n => n < 2 ? 1 : n * F(n - 1);
-        function Pnm(l, m, x) {
-            if (m < 0 || m > l) return 0;
-            if (l === m) return (-1) ** m * 2 ** l * F(l) * (1 - x * x) ** (l / 2);
-            if (l === m + 1) return x * (2 * m + 1) * Pnm(m, m, x);
-            return ((2 * l - 1) * x * Pnm(l - 1, m, x) - (l + m - 1) * Pnm(l - 2, m, x)) / (l - m);
+        const $ = (id) => document.getElementById(id);
+        const say = announcer($('status'));
+        const HINT = matchMedia('(max-width: 720px)').matches ? 'Drag to turn, pinch to zoom.' : 'Drag to turn, scroll to zoom. Press space to stop the motion.';
+
+        // ---- the address remembers the shape ----------------------------------
+        const KEYS = { first: 'a', second: 'b', mix: 'x', amp: 'h', sequins: 'n', dome: 'd', rough: 'r', tone: 't', loose: 'j', exposure: 'e', glow: 'g' };
+        const address = readAddress(KEYS, DEFAULTS);
+        const writeAddress = addressWriter(KEYS, () => (piece.motion.playing ? [] : ['still']));
+        const fromAddress = Object.keys(address.found).length > 0;
+
+        let piece;
+        try {
+            piece = new Heliophase($('c'), {
+                params: { ...structuredClone(DEFAULTS), ...(fromAddress ? address.found : structuredClone(PRESETS.Braid)) },
+                onChange: (params) => writeAddress(params),
+            });
+        } catch (error) {
+            say('This piece needs WebGL 2, which this browser did not provide.', 0);
+            throw error;
         }
-        const Yre = (l, m, t, p) => Math.sqrt((2 * l + 1) / (4 * Math.PI) * F(l - m) / F(l + m)) * Pnm(l, m, Math.cos(t)) * Math.cos(m * p);
-        const Yim = (l, m, t, p) => Math.sqrt((2 * l + 1) / (4 * Math.PI) * F(l - m) / F(l + m)) * Pnm(l, m, Math.cos(t)) * Math.sin(m * p);
+        window.piece = piece; // for tinkering from the console
+        if (address.flags.has('still') || prefersStill()) piece.motion.playing = false;
+        if (address.flags.has('about')) $('about-details').open = true;
 
-        /* ───────────────── THREE SET‑UP ───────────────── */
-        const canvas = document.getElementById('c');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
-        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-        renderer.setSize(innerWidth, innerHeight, false);
+        // ---- controls ------------------------------------------------------------
+        const ui = {
+            preset: fromAddress ? '' : 'Braid',
+            l1: 0, m1: 0, l2: 0, m2: 0, mix: 0.5, amp: 0.05,
+            sequins: 16000, dome: 0.1, rough: 0.17, tone: 0.6, loose: 0.08, exposure: 1, glow: 0.8,
+            frame: () => piece.frame(),
+            save: () => { piece.still(); savePicture($('c'), 'heliophase.png').then(() => say('Saved heliophase.png.')); },
+            film: () => toggleFilm(),
+            link: async () => { writeAddress(piece.params); await writeAddress.settled(); copyAddress(say); },
+        };
+        const gui = new GUI({ title: 'Controls' });
+        window.controls = gui;
+        gui.add(ui, 'preset', ['', ...Object.keys(PRESETS)]).name('start from')
+            .onChange((name) => { if (PRESETS[name]) { piece.set(structuredClone(PRESETS[name])); pull(); } });
 
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
-        camera.position.z = 14;
-        addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight, false); });
-        scene.add(new THREE.AmbientLight(0xffffff, 0.25));
-        const light = new THREE.PointLight(0xfff7c0, 2, 60);
-        light.position.set(0, 0, 10);
-        scene.add(light);
+        const orders = {};
+        function waveFolder(title, key) {
+            const folder = gui.addFolder(title);
+            folder.add(ui, `l${key}`, 0, 40, 1).name('degree l').onChange(push);
+            orders[key] = folder.add(ui, `m${key}`, -40, 40, 1).name('order m').onChange(push);
+        }
+        waveFolder('First wave', 1);
+        waveFolder('Second wave', 2);
+        const blend = gui.addFolder('Blend');
+        blend.add(ui, 'mix', 0, 1, 0.01).name('mix').onChange(push);
+        blend.add(ui, 'amp', 0, 0.15, 0.001).name('height').onChange(push);
 
-        /* ───────────────── LATTICE ───────────────── */
-        const pos0 = new Float32Array(P.pts * 3);
-        const φg = (1 + Math.sqrt(5)) / 2;
-        for (let i = 0; i < P.pts; i++) {
-            const k = i + 0.5, θ = Math.acos(1 - 2 * k / P.pts), φ = 2 * Math.PI * k / φg / φg;
-            pos0[3 * i] = Math.sin(θ) * Math.cos(φ);
-            pos0[3 * i + 1] = Math.sin(θ) * Math.sin(φ);
-            pos0[3 * i + 2] = Math.cos(θ);
+        function pull() {
+            const p = piece.params;
+            [ui.l1, ui.m1] = p.first;
+            [ui.l2, ui.m2] = p.second;
+            Object.assign(ui, { mix: p.mix, amp: p.amp, sequins: p.sequins, dome: p.dome, rough: p.rough, tone: p.tone, loose: p.loose, exposure: p.exposure, glow: p.glow });
+            orders[1].min(-Math.max(1, ui.l1)).max(Math.max(1, ui.l1));
+            orders[2].min(-Math.max(1, ui.l2)).max(Math.max(1, ui.l2));
+            gui.controllersRecursive().forEach((controller) => controller.updateDisplay());
+        }
+        function push() {
+            ui.preset = '';
+            piece.set({
+                first: [ui.l1, ui.m1], second: [ui.l2, ui.m2], mix: ui.mix, amp: ui.amp,
+                sequins: ui.sequins, dome: ui.dome, rough: ui.rough, tone: ui.tone, loose: ui.loose, exposure: ui.exposure, glow: ui.glow,
+            });
+            pull();
         }
 
-        /* ───────────────── POINT CLOUD ───────────────── */
-        const pos = new Float32Array(P.pts * 3), col = new Float32Array(P.pts * 3), amp = new Float32Array(P.pts);
-        const gPts = new THREE.BufferGeometry();
-        gPts.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        gPts.setAttribute('color', new THREE.BufferAttribute(col, 3));
-        const posAttr = gPts.attributes.position;
-        const colAttr = gPts.attributes.color;
-        const mPts = new THREE.PointsMaterial({ vertexColors: true, size: 0.01 });
-        const cloud = new THREE.Points(gPts, mPts);
+        const motion = gui.addFolder('Motion');
+        const wake = () => { piece.invalidate(); writeAddress(piece.params); };
+        const playControl = motion.add(piece.motion, 'playing').name('play').onChange(wake);
+        motion.add(piece.motion, 'drift1', -40, 40, 0.5).name('first drift, °/s').onChange(wake);
+        motion.add(piece.motion, 'drift2', -40, 40, 0.5).name('second drift, °/s').onChange(wake);
+        motion.add(piece.motion, 'sway', 0, 0.5, 0.01).name('sway').onChange(wake);
+        motion.add(piece.motion, 'orbit', -30, 30, 0.5).name('orbit, °/s').onChange(wake);
 
-        /* ───────────────── NODAL ARCS (simple lines) ───────────────── */
-        const gLine = new THREE.BufferGeometry();
-        const mLine = new THREE.LineBasicMaterial({ color: 0xffd700, opacity: 0.25, transparent: true });
-        const arcs = new THREE.LineSegments(gLine, mLine);
+        const look = gui.addFolder('Look').close();
+        look.add(ui, 'sequins', 2000, 60000, 500).name('sequins').onFinishChange(push);
+        look.add(ui, 'dome', 0, 1.2, 0.01).name('rounding').onChange(push);
+        look.add(ui, 'rough', 0.08, 0.7, 0.01).name('finish').onChange(push);
+        look.add(ui, 'tone', 0, 1, 0.01).name('crest and trough').onChange(push);
+        look.add(ui, 'loose', 0, 0.3, 0.005).name('unevenness').onChange(push);
+        look.add(ui, 'exposure', 0.3, 3, 0.01).name('exposure').onChange(push);
+        look.add(ui, 'glow', 0, 3, 0.01).name('halo').onChange(push);
 
-        /* ───────────────── CHLADNI GLASS ───────────────── */
-        const mcMat = new THREE.MeshPhysicalMaterial({ color: 0x66ccff, transparent: true, opacity: 0.08, roughness: 0, metalness: 0 });
-        const mc = new MarchingCubes(32, mcMat, true, true);
-        mc.scale.setScalar(6);
+        const keep = gui.addFolder('Save and share').close();
+        keep.add(ui, 'frame').name('Fit to view');
+        keep.add(ui, 'save').name('Save a picture');
+        const filmControl = keep.add(ui, 'film').name('Record a film');
+        if (!Film.possible) filmControl.disable();
+        keep.add(ui, 'link').name('Copy a link to this shape');
+        if (matchMedia('(max-width: 720px)').matches) gui.close();
+        pull();
 
-        /* ───────────────── GROUP ───────────────── */
-        const grp = new THREE.Group();
-        grp.add(cloud, arcs, mc);
-        scene.add(grp);
-
-        /* ───────────────── COLOR MAPS ───────────────── */
-        const hueBase = 0.14;
-        const h2c = h => new THREE.Color().setHSL(hueBase, 0.9, 0.4 + 0.6 * (h + 1) / 2);
-        const phase2c = p => new THREE.Color().setHSL((p + Math.PI) / (2 * Math.PI), 0.85, 0.55);
-
-        /* ───────────────── CCAPTURE ───────────────── */
-        const capt = new CCapture({ format: 'gif', framerate: P.fps, workersPath: 'https://cdn.jsdelivr.net/npm/ccapture.js@1.1.0/build/' });
-        let rec = false, frames = 0;
-        addEventListener('keydown', e => { if ((e.key === 'r' || e.key === 'R') && !rec) { rec = true; frames = 0; capt.start(); msg.textContent = 'Recording…'; } });
-
-        /* ───────────────── GUI ───────────────── */
-        const gui = new GUI();
-        ['l', 'm1', 'm2', 'amp', 'lambda', 'rotSpeed'].forEach(k => gui.add(P, k, 0, (k === 'amp') ? 1 : 30, (k === 'rotSpeed') ? 1e-6 : 1));
-
-        /* ───────────────── MAIN LOOP ───────────────── */
-        const clock = new THREE.Clock();
-        console.log("Heliophase: Starting animation loop");
-        renderer.setAnimationLoop(() => {
-            const t = clock.getElapsedTime();
-
-            const blend = Math.sin(0.9 * t);
-            const ca = Math.cos(P.rotSpeed * t), sa = Math.sin(P.rotSpeed * t);
-
-            const seg = [];          // node line segments
-            for (let i = 0; i < P.pts; i++) {
-                const ix = 3 * i, iy = ix + 1, iz = ix + 2;
-                const x0 = pos0[ix], y0 = pos0[iy], z0 = pos0[iz];
-                const θ = Math.acos(z0), φ = Math.atan2(y0, x0);
-                const Re = blend * Yre(P.l, P.m1, θ, φ) + Math.sqrt(1 - blend * blend) * Yre(P.l, P.m2, θ, φ);
-                const Im = blend * Yim(P.l, P.m1, θ, φ) + Math.sqrt(1 - blend * blend) * Yim(P.l, P.m2, θ, φ);
-                const H = P.amp * Math.sqrt(Re * Re + Im * Im) * Math.sign(Re);
-                amp[i] = H;
-
-                const phase = Math.atan2(Im, Re);
-                const r = 1 + H;
-                let x = r * x0, y = r * y0, z = r * z0, w = 0;
-                const nx = x * ca + w * sa, nw = -x * sa + w * ca;
-                const ny = y * ca + z * sa, nz = -y * sa + z * ca;
-                const k = 5 / (2 - P.lambda * nw);      // bounded projection
-                pos[ix] = nx * k; pos[iy] = ny * k; pos[iz] = nz * k;
-
-                const c = P.phaseColor ? phase2c(phase) : h2c(H);
-                col[ix] = c.r; col[iy] = c.g; col[iz] = c.b;
+        const film = new Film($('c'));
+        async function toggleFilm() {
+            if (!film.rolling) {
+                film.start();
+                filmControl.name('Stop and save the film');
+                say('Recording. Press the button again to stop and save.', 0);
+            } else {
+                filmControl.name('Record a film');
+                say(`Saved ${await film.stop('heliophase')}.`);
             }
-            posAttr.needsUpdate = true;
-            colAttr.needsUpdate = true;
+        }
 
-            /* build nodal arcs */
-            for (let i = 0; i < P.pts; i++) {
-                const s = amp[i] > 0;
-                for (let d = 1; d <= 25; d++) {
-                    const j = (i + d) % P.pts;
-                    if (s !== amp[j] > 0) {
-                        seg.push(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2], pos[3 * j], pos[3 * j + 1], pos[3 * j + 2]);
-                    }
-                }
-            }
-            gLine.setAttribute('position', new THREE.BufferAttribute(new Float32Array(seg), 3));
-            gLine.computeBoundingSphere();
-            arcs.computeLineDistances();
+        // Center the sphere in whatever the two panels leave free.
+        function fitStage() {
+            const wide = innerWidth >= 1100;
+            const notes = $('about-details').open ? $('about') : document.querySelector('#about .lede');
+            const left = wide ? notes.getBoundingClientRect().right + 16 : 0;
+            const right = wide ? innerWidth - gui.domElement.getBoundingClientRect().left + 10 : 0;
+            piece.setInsets(left, right);
+            piece.frame();
+        }
+        addEventListener('resize', fitStage);
+        $('about-details').addEventListener('toggle', fitStage);
+        fitStage();
 
-            /* quick Chladni glass update: one iso‑value */
-            mc.reset();
-            mc.isolation = 0;
-            mc.fieldNeedsUpdate = true;
-
-            grp.rotation.y = 0.25 * t;
-            grp.rotation.x = 0.11 * t;
-
-            renderer.render(scene, camera);
-
-            if (rec) {
-                capt.capture(canvas);
-                if (++frames >= P.fps * P.gifSec) { capt.stop(); capt.save(); rec = false; msg.textContent = 'GIF saved!'; }
-            }
+        addEventListener('keydown', (event) => {
+            if (event.code !== 'Space' || event.target.closest('textarea, input, select, button, summary')) return;
+            event.preventDefault();
+            piece.motion.playing = !piece.motion.playing;
+            playControl.updateDisplay();
+            wake();
+            say(piece.motion.playing ? 'Moving.' : 'At rest.', 3);
         });
+
+        say(HINT, 9);
     </script>
-
-    <!-- No footer on this full-screen view, or maybe a minimal overlay? 
-       Let's keep it clean for now, just the header to navigate back. -->
-
 </body>
 
 </html>
