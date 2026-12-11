@@ -70,15 +70,38 @@ python3 scripts/prepare_structure.py MODEL.cif data/structures/model.json \
   --id model --label "Protein label" --segment "chunk 001"
 ```
 
-## Quaternion Julia
+## Art pieces
 
-`quaternion_julia.html` is the page and its controls; `assets/js/julia.js` holds
-the mathematics, the shader, and the map from a sequence to a shape. The piece
-draws a cheaper picture at reduced resolution while anything moves, then
-refines in bands once it is at rest and stops drawing when it has converged.
-The address keeps the current shape (`#c=…&w=…`), `#still` starts paused,
-and `#about` or `#sequence` opens a panel. `window.piece` is there for the
-console.
+Each piece is one page at the site root plus a module in `assets/js/`. The page
+holds the notes and the controls; the module holds the mathematics and the
+drawing. All five share `assets/css/piece.css` for the header, the notes panel,
+the controls, and the small inset figure, and `assets/js/piece.js` for the
+status line, saving a picture, recording a film, and keeping settings in the
+page address. `assets/js/glow.js` is a finishing pass (halo and exposure) used
+by Hyperspin, Heliophase, and Quasicrystal.
+
+On every piece `#still` starts paused, `#about` opens the notes, and
+`window.piece` is there for the console.
+
+- **Clock Torus** (`clock_torus.html`) is generated outside this repository; the
+  page carries its own data and script.
+- **Heliophase** (`heliophase.html`, `assets/js/heliophase.js`): two spherical
+  harmonics lift and tilt a sunflower lattice of gold discs. The latitude
+  profile of each harmonic is tabulated once per disc; the vertex shader does
+  the rest.
+- **Hyperspin** (`hyperspin.html`, `assets/js/hyperspin.js`): the product of two
+  spin waves on the 3-sphere, expanded in total spin by Clebsch–Gordan
+  coefficients. The wave has one value on each Hopf circle, so it is computed
+  once per circle on the CPU and each circle is drawn as a ribbon. The thread
+  count drops by itself when frames run slow.
+- **Quaternion Julia** (`quaternion_julia.html`, `assets/js/julia.js`): draws a
+  cheaper picture at reduced resolution while anything moves, then refines in
+  bands once it is at rest and stops drawing when it has converged. `#sequence`
+  opens the panel that shapes it from a DNA or protein sequence.
+- **Quasicrystal** (`quasicrystal.html`, `assets/js/quasicrystal.js`): an
+  icosahedral cut through a six-dimensional lattice. The geometry is in
+  `assets/js/quasilattice.js`, which has no drawing code and runs in Node. The
+  window test runs in the vertex shader, so sliding the slice costs nothing.
 
 ## Checks
 
@@ -87,5 +110,4 @@ npm run validate
 npm run build
 ```
 
-The older generative pieces remain standalone pages and are intentionally kept
-off the main site's rendering path.
+The art pieces are standalone pages, kept off the main site's rendering path.
