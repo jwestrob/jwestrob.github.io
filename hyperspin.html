@@ -6,10 +6,10 @@
     <title>Hyperspin — Jacob West‑Roberts</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Two quantum spins, multiplied together and drawn as linked circles of light on a sphere in four dimensions." />
+    <meta name="description" content="Quantum spins drawn as threads of light on a sphere in four dimensions: linked rings, woven tori, and knots." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Hyperspin — Jacob West-Roberts" />
-    <meta property="og:description" content="Two quantum spins, multiplied together and drawn as linked circles of light on a sphere in four dimensions." />
+    <meta property="og:description" content="Quantum spins drawn as threads of light on a sphere in four dimensions: linked rings, woven tori, and knots." />
     <meta property="og:image" content="https://jwestrob.github.io/assets/images/art/hyperspin.jpg" />
     <meta property="og:image:width" content="800" />
     <meta property="og:image:height" content="600" />
@@ -44,48 +44,59 @@
         </div>
     </header>
 
-    <canvas id="c" role="img" aria-label="Thousands of fine linked circles of gold and blue light, gathered into rings that turn slowly through one another"></canvas>
+    <canvas id="c" role="img" aria-label="Thousands of fine threads of gold and blue light, gathered into rings and knots that turn slowly through one another"></canvas>
 
     <aside id="about" aria-label="About this piece">
         <p class="kicker">Hyperspin</p>
-        <p class="lede">Two quantum spins, multiplied together and drawn as linked circles of light on a sphere in four dimensions.</p>
+        <p class="lede">Quantum spins drawn as threads of light on a sphere in four dimensions: linked rings, woven tori, and knots.</p>
 
         <details id="about-details">
             <summary>About this piece</summary>
             <div class="body">
                 <h2>What you are looking at</h2>
-                <p>Every thread is a circle, and every circle is linked once through every other. Together they fill a 3-sphere, the sphere one dimension up from the ordinary one. It needs four dimensions to sit in, so the picture flattens it into ordinary space the way a map flattens the globe. Circles stay circles under that flattening. One point is sent to infinity, and a circle through it becomes a straight line.</p>
-                <p>The circles follow a pattern called the Hopf fibration: each one belongs to a single point of an ordinary sphere. The small globe in the corner is that sphere, and each dot on it is one circle in the large picture. Point at the globe to light the circle under the cursor. Drag the globe to turn it.</p>
+                <p>Every thread is a closed curve on a 3-sphere, the sphere one dimension up from the ordinary one. It needs four dimensions to sit in, so the picture flattens it into ordinary space the way a map flattens the globe. One point is sent to infinity, and a thread through it runs off the edge of the picture.</p>
+                <p>In the opening picture the threads are circles, and every circle is linked once through every other. They follow a pattern called the Hopf fibration: each circle belongs to a single point of an ordinary sphere. The small globe in the corner is that sphere, and each dot on it is one thread in the large picture. Point at the globe to light the thread under the cursor. Drag the globe to turn it.</p>
+                <p>Left alone, the piece moves on to another shape every half minute or so. Choosing anything yourself stops that.</p>
 
                 <h2>Spin</h2>
-                <p>Each point of a 3-sphere stands for one way of turning an object in space, and every turn appears twice. A quantum spin can be written as a wave over those turns, Wigner’s <var>D</var>-function. At each point the wave has a size and a phase. Here the size sets how brightly a circle glows. The phase sets the color, which runs from gold to blue and back once for each cycle of the wave.</p>
+                <p>Each point of a 3-sphere stands for one way of turning an object in space, and every turn appears twice. A quantum spin can be written as a wave over those turns, Wigner’s <var>D</var>-function. At each point the wave has a size and a phase. Here the size sets how brightly a thread glows. The phase sets the color, which runs from gold to blue and back once for each cycle of the wave.</p>
                 <p>Each wave is named by three numbers. The spin <var>j</var> sets how finely it is rippled. The number <var>m</var> counts the turns of its phase around the globe’s axis. The number <var>n</var> sets the turns along each circle, where the phase goes around 2<var>n</var> times.</p>
 
-                <h2>Coupling</h2>
-                <p>The picture multiplies two of these waves. The product is a sum of pure waves, one for each total spin <var>J</var> the pair can have, from the difference of the two spins up to their sum. The weights in the sum are the Clebsch–Gordan coefficients.</p>
+                <h2>Two coupled spins</h2>
+                <p>The first kind of picture multiplies two of these waves. The product is a sum of pure waves, one for each total spin <var>J</var> the pair can have, from the difference of the two spins up to their sum. The weights in the sum are the Clebsch–Gordan coefficients.</p>
                 <p>When two spins interact, each total spin turns its phase at its own rate, <var>J</var>(<var>J</var> + 1). The parts drift out of step and back, so the shape breathes and then returns exactly.</p>
                 <p>With the two spins along one axis, the wave is bright on a few bands of the globe, and each band is a torus of circles. Tilt the second spin and the bands break into patches. Each patch becomes a rope of circles, and every rope is linked with every other.</p>
 
+                <h2>Stars</h2>
+                <p>The second kind of picture starts from stars on the globe. Each star is a direction, and the wave is one spin pointing at every star at once, which quantum mechanics allows. Each star lights a rope of threads around its own thread. Twelve stars at the corners of an icosahedron make twelve rings, each linked through all the others.</p>
+                <p>Click the globe to set a star, drag a star to move it, and click a star to take it away. A higher spin draws tighter ropes.</p>
+
+                <h2>Knotted threads</h2>
+                <p>Circles are one way to comb a 3-sphere into threads. A point of the sphere is a pair of complex numbers. Turn one of them twice while the other turns three times, and every thread closes up as a trefoil knot. Other pairs of whole numbers give other knots. A star then lights a knotted rope, and two stars light two ropes knotted through each other.</p>
+
                 <h2>Turning in four dimensions</h2>
-                <p>A rotation in four dimensions can turn two separate planes at once. One kind turns the globe as an ordinary sphere would turn, and the light moves from circle to circle. The other kind, the tumble, moves the circles themselves, carrying them out through infinity and back.</p>
+                <p>A rotation in four dimensions can turn two separate planes at once. One kind turns the globe as an ordinary sphere would turn, and with circles the light moves from thread to thread. The other kind, the tumble, moves the threads themselves, carrying them out through infinity and back.</p>
 
                 <h2>The math</h2>
                 <p>A point of the 3-sphere is a pair of complex numbers with</p>
                 <span class="eq">|<var>a</var>|² + |<var>b</var>|² = 1,  <var>a</var> = cos(<var>β</var>/2) e<sup>i<var>ξ</var>₁</sup>,  <var>b</var> = sin(<var>β</var>/2) e<sup>i<var>ξ</var>₂</sup></span>
-                <p>A circle of the fibration is the set e<sup>i<var>θ</var></sup>(<var>a</var>, <var>b</var>). Its point on the globe has latitude angle <var>β</var> and longitude <var>ξ</var>₁ − <var>ξ</var>₂. In these coordinates the wave is</p>
+                <p>A thread is the set (e<sup>i<var>Pθ</var></sup><var>a</var>, e<sup>i<var>Qθ</var></sup><var>b</var>) for whole numbers <var>P</var> and <var>Q</var>. Circles have <var>P</var> = <var>Q</var> = 1, and trefoils have 2 and 3. For circles, the thread’s point on the globe has latitude angle <var>β</var> and longitude <var>ξ</var>₁ − <var>ξ</var>₂. A spin wave is</p>
                 <span class="eq"><var>D</var><sup><var>j</var></sup><sub><var>mn</var></sub> = <var>d</var><sup><var>j</var></sup><sub><var>mn</var></sub>(<var>β</var>) e<sup>i(<var>m</var>+<var>n</var>)<var>ξ</var>₁</sup> e<sup>i(<var>n</var>−<var>m</var>)<var>ξ</var>₂</sup></span>
                 <p>and the product of two of them is the Clebsch–Gordan series</p>
                 <span class="eq"><var>D</var><sup><var>j</var>₁</sup><sub><var>m</var>₁<var>n</var>₁</sub> <var>D</var><sup><var>j</var>₂</sup><sub><var>m</var>₂<var>n</var>₂</sub> = Σ<sub><var>J</var></sub> ⟨<var>j</var>₁<var>m</var>₁ <var>j</var>₂<var>m</var>₂|<var>J</var><var>M</var>⟩ ⟨<var>j</var>₁<var>n</var>₁ <var>j</var>₂<var>n</var>₂|<var>J</var><var>N</var>⟩ <var>D</var><sup><var>J</var></sup><sub><var>MN</var></sub></span>
                 <p>with <var>M</var> = <var>m</var>₁ + <var>m</var>₂ and <var>N</var> = <var>n</var>₁ + <var>n</var>₂. Along a circle the wave only turns its phase, 2<var>N</var> times, so each circle has one brightness.</p>
-                <p>The same waves describe the hydrogen atom. In 1935 Vladimir Fock showed that its orbitals, written in terms of momentum and projected onto a 3-sphere in this way, are exactly these.</p>
+                <p>For stars at the points (<var>a</var><sub><var>k</var></sub>, <var>b</var><sub><var>k</var></sub>), the wave of spin <var>j</var> is</p>
+                <span class="eq"><var>ψ</var>(<var>a</var>, <var>b</var>) = Σ<sub><var>k</var></sub> (<var>ā</var><sub><var>k</var></sub> <var>a</var> + <var>b̄</var><sub><var>k</var></sub> <var>b</var>)<sup>2<var>j</var></sup></span>
+                <p>Each term is the state of a spin pointing at one star. On knotted threads the same sum is taken over (<var>a</var><sup><var>Q</var></sup>, <var>b</var><sup><var>P</var></sup>), scaled to unit length.</p>
+                <p>The waves of coupled spins also describe the hydrogen atom. In 1935 Vladimir Fock showed that its orbitals, written in terms of momentum and projected onto a 3-sphere in this way, are exactly these.</p>
 
                 <h2>Controls</h2>
                 <ul>
                     <li>Drag to turn the view; scroll or pinch to zoom. The space bar starts and stops the motion.</li>
-                    <li><b>First spin</b> and <b>second spin</b> set <var>j</var>, <var>m</var>, and <var>n</var> for each wave. Half-whole values are allowed.</li>
-                    <li><b>Tilt</b> leans the second spin’s axis away from the first.</li>
-                    <li><b>One total spin</b> keeps a single <var>J</var> from the sum.</li>
-                    <li><b>Tumble</b> and <b>turn</b> are the two kinds of rotation in four dimensions. <b>Flow</b> runs the phase along the circles, and <b>coupling</b> sets how fast the total spins drift apart.</li>
+                    <li><b>Threads</b> chooses circles or one of the knots. <b>Wave</b> chooses two coupled spins or stars.</li>
+                    <li><b>First spin</b> and <b>second spin</b> set <var>j</var>, <var>m</var>, and <var>n</var> for each wave. Half-whole values are allowed. <b>Tilt</b> leans the second spin’s axis away from the first, and <b>one total spin</b> keeps a single <var>J</var> from the sum.</li>
+                    <li><b>Tumble</b> and <b>turn</b> are the two kinds of rotation in four dimensions. <b>Flow</b> runs the phase along the threads, and <b>coupling</b> sets how fast the total spins drift apart.</li>
+                    <li>Under <b>Look</b>, <b>ripple</b> lets the wave push each thread off its torus, and <b>phase color</b> at zero leaves every thread gold.</li>
                 </ul>
                 <p class="small">Drawn with three.js.</p>
             </div>
@@ -94,35 +105,89 @@
 
     <figure class="inset">
         <canvas id="globe" role="img" aria-label="An ordinary sphere of dots, one for each circle in the main picture, brighter where the wave is large"></canvas>
-        <figcaption>Each dot is one circle.</figcaption>
+        <figcaption id="globe-note">Each dot is one thread.</figcaption>
     </figure>
 
     <div id="status" role="status"></div>
 
     <script type="module">
         import GUI from 'lil-gui';
-        import { Hyperspin, DEFAULTS, legal, totals } from './assets/js/hyperspin.js';
+        import { Hyperspin, DEFAULTS, WINDINGS, legal, totals } from './assets/js/hyperspin.js';
         import { announcer, readAddress, addressWriter, savePicture, copyAddress, Film, prefersStill } from './assets/js/piece.js';
 
-        // Pairs worth starting from, found by wandering the controls.
+        // ---- sets of stars -------------------------------------------------------
+        // A star is a pair of angles on the globe: how far from the pole, and how far around.
+        const PHI = (1 + Math.sqrt(5)) / 2;
+        const signs = (v) => v.reduce((all, x) => all.flatMap((u) => (x === 0 ? [[...u, 0]] : [[...u, x], [...u, -x]])), [[]]);
+        const cyclic = (v) => [v, [v[2], v[0], v[1]], [v[1], v[2], v[0]]];
+        const SOLIDS = {
+            tetrahedron: [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]],
+            octahedron: cyclic([1, 0, 0]).flatMap(signs),
+            cube: signs([1, 1, 1]),
+            icosahedron: cyclic([0, 1, PHI]).flatMap(signs),
+            dodecahedron: [...signs([1, 1, 1]), ...cyclic([0, 1 / PHI, PHI]).flatMap(signs)],
+        };
+        // Lean each solid a little so that none of its corners sits exactly on the globe's pole.
+        function leaned([x, y, z]) {
+            const c = Math.cos(0.42), sn = Math.sin(0.42);
+            const [x1, y1] = [x * c - y * sn, x * sn + y * c];
+            const c2 = Math.cos(0.27), s2 = Math.sin(0.27);
+            return [x1, y1 * c2 - z * s2, y1 * s2 + z * c2];
+        }
+        const toAngles = (vectors) => vectors.flatMap(([x, y, z]) => {
+            const L = Math.hypot(x, y, z);
+            return [Math.acos(x / L), Math.atan2(y, z)];
+        });
+        const solid = (name) => toAngles(SOLIDS[name].map(leaned));
+        /** Stars at n even steps around a circle of the globe. */
+        function ring(n, beta = Math.PI / 2, turn = 0) {
+            const list = [];
+            for (let k = 0; k < n; k++) list.push(beta, turn + (2 * Math.PI * k) / n);
+            return list;
+        }
+        function scattered(count, seed = 7) {
+            const list = [];
+            let s = seed;
+            const random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+            for (let k = 0; k < count; k++) list.push(Math.acos(1 - 2 * random()), 2 * Math.PI * random());
+            return list;
+        }
+
+        // Places worth starting from, found by wandering the controls.
+        const PLAIN = { wave: 0, winding: [1, 1], total: -1, stars: [], sharp: 20, contrast: 1.3, tint: 1, crest: 0.3, ripple: 0, wander: 0 };
         const PRESETS = {
-            'Linked rings': { a: [6, 0, 0], b: [1, 0, 0], tilt: 90, total: -1 },
-            'Chain mail': { a: [4, 0, 0], b: [4, 0, 0], tilt: 90, total: -1 },
-            'Nested tori': { a: [3, 1, 0], b: [4, -2, 1], tilt: 0, total: -1 },
-            'Ribbons': { a: [5, 0, 2], b: [2, 0, -2], tilt: 70, total: -1 },
-            'Weave': { a: [3, 0, 0], b: [3, 0, 0], tilt: 55, total: -1 },
-            'Half spins': { a: [2.5, 0.5, 0.5], b: [2.5, -0.5, 0.5], tilt: 90, total: -1 },
-            'One spin': { a: [6, 6, 6], b: [0, 0, 0], tilt: 0, total: -1 },
+            'Linked rings': { a: [6, 0, 0], b: [1, 0, 0], tilt: 90 },
+            'Twelve rings': { wave: 1, stars: solid('icosahedron'), sharp: 110, tint: 0 },
+            'Trefoil': { wave: 1, winding: [2, 3], stars: ring(1), sharp: 14, tint: 0 },
+            'Chain mail': { a: [4, 0, 0], b: [4, 0, 0], tilt: 90 },
+            'Three trefoils': { wave: 1, winding: [2, 3], stars: ring(3), sharp: 30, tint: 0 },
+            'Nested tori': { a: [3, 1, 0], b: [4, -2, 1], tilt: 0 },
+            'Twenty rings': { wave: 1, stars: solid('dodecahedron'), sharp: 150, tint: 0 },
+            'Braided tori': { winding: [2, 3], a: [3, 1, 0], b: [4, -2, 1], tilt: 0 },
+            'Coil': { a: [6, 6, 6], b: [0, 0, 0], tilt: 0, ripple: 0.15 },
+            'Four bands': { wave: 1, stars: solid('tetrahedron'), sharp: 30 },
+            'Ribbons': { a: [5, 0, 2], b: [2, 0, -2], tilt: 70 },
+            'Cinquefoil': { wave: 1, winding: [2, 5], stars: ring(1), sharp: 40, tint: 0 },
+            'Six rings': { wave: 1, stars: solid('octahedron'), sharp: 44, tint: 0 },
+            'Weave': { a: [3, 0, 0], b: [3, 0, 0], tilt: 55 },
+            'Two knots': { wave: 1, winding: [3, 4], stars: ring(2), sharp: 20, tint: 0 },
+            'Double rings': { a: [6, 0, 0], b: [1, 0, 0], tilt: 90, ripple: 0.12 },
+            'Half spins': { a: [2.5, 0.5, 0.5], b: [2.5, -0.5, 0.5], tilt: 90 },
+            'Wandering stars': { wave: 1, stars: scattered(5, 11), sharp: 50, tint: 0, wander: 8 },
+            'One spin': { a: [6, 6, 6], b: [0, 0, 0], tilt: 0 },
         };
 
         const $ = (id) => document.getElementById(id);
         const say = announcer($('status'));
         const HINT = matchMedia('(max-width: 720px)').matches
             ? 'Drag to turn, pinch to zoom.'
-            : 'Drag to turn, scroll to zoom. Point at the small globe to light one circle.';
+            : 'Drag to turn, scroll to zoom. Point at the small globe to light one thread.';
 
         // ---- the address remembers the shape ----------------------------------
-        const KEYS = { a: 'a', b: 'b', tilt: 't', total: 'J', threads: 'n', width: 'w', exposure: 'e', glow: 'g', crest: 'x', contrast: 'k', blur: 'd' };
+        const KEYS = {
+            wave: 'v', winding: 'p', a: 'a', b: 'b', tilt: 't', total: 'J', stars: 'z', sharp: 's', threads: 'n', width: 'w',
+            exposure: 'e', glow: 'g', crest: 'x', tint: 'c', ripple: 'r', contrast: 'k', blur: 'd',
+        };
         const address = readAddress(KEYS, DEFAULTS);
         const writeAddress = addressWriter(KEYS, () => (piece.motion.playing ? [] : ['still']));
         const fromAddress = Object.keys(address.found).length > 0;
@@ -130,36 +195,57 @@
         let piece;
         try {
             piece = new Hyperspin($('c'), {
-                params: { ...DEFAULTS, ...(fromAddress ? address.found : PRESETS['Linked rings']) },
+                params: { ...structuredClone(DEFAULTS), ...(fromAddress ? address.found : structuredClone(PRESETS['Linked rings'])) },
                 globe: $('globe'),
                 onChange: (params) => writeAddress(params),
+                onStars: () => { ui.count = piece.stars.length; countControl?.updateDisplay(); stopTour(); },
             });
         } catch (error) {
             say('This piece needs WebGL 2, which this browser did not provide.', 0);
             throw error;
         }
         window.piece = piece; // for tinkering from the console
+        window.starSets = { solid, ring, scattered };
         if (address.flags.has('still') || prefersStill()) piece.motion.playing = false;
         if (address.flags.has('about')) $('about-details').open = true;
 
         // ---- controls ------------------------------------------------------------
+        const WAVES = { 'two coupled spins': 0, 'stars on the globe': 1 };
+        const THREADS = { 'circles': '1,1', 'one turn to two': '1,2', 'trefoils': '2,3', 'two turns to five': '2,5', 'three to four': '3,4', 'three to five': '3,5' };
         const ui = {
             preset: fromAddress ? '' : 'Linked rings',
-            j1: 0, m1: 0, n1: 0, j2: 0, m2: 0, n2: 0, tilt: 0, one: false, J: 0,
-            threads: 3600, width: 1, exposure: 1, glow: 0.7, crest: 0.35, contrast: 1.5, blur: 1,
+            wave: 0, threadKind: '1,1',
+            j1: 0, m1: 0, n1: 0, j2: 0, m2: 0, n2: 0, tilt: 0, one: false, J: 0, count: 0, starSpin: 10,
+            threads: 5000, width: 1, exposure: 1, glow: 0.7, crest: 0.3, tint: 1, ripple: 0, contrast: 1.3, blur: 0.4,
+            clear: () => { piece.set({ stars: [] }); pull(); },
+            scatter: () => { piece.set({ stars: scattered(6, Math.floor(Math.random() * 1e6)) }); pull(); },
             frame: () => piece.frame(),
             save: () => { piece.still(); savePicture($('c'), 'hyperspin.png').then(() => say('Saved hyperspin.png.')); },
             film: () => toggleFilm(),
-            link: async () => { writeAddress(piece.params); await writeAddress.settled(); copyAddress(say); },
+            link: async () => { piece.starsChanged(); writeAddress(piece.params); await writeAddress.settled(); copyAddress(say); },
         };
         const gui = new GUI({ title: 'Controls' });
         window.controls = gui;
-        const presetControl = gui.add(ui, 'preset', ['', ...Object.keys(PRESETS)]).name('start from')
-            .onChange((name) => { if (PRESETS[name]) { piece.set(structuredClone(PRESETS[name])); pull(); } });
+        function show(name) {
+            const { wander, ...shape } = { ...structuredClone(PLAIN), ...structuredClone(PRESETS[name]) };
+            piece.motion.wander = wander;
+            piece.set(shape);
+            ui.preset = name;
+            pull();
+        }
+        gui.add(ui, 'preset', ['', ...Object.keys(PRESETS)]).name('start from').onChange((name) => {
+            if (!PRESETS[name]) return;
+            stopTour();
+            show(name);
+        });
+        gui.add(ui, 'threadKind', THREADS).name('threads').onChange(push);
+        gui.add(ui, 'wave', WAVES).name('wave').onChange(push);
 
         const spins = {};
+        const pairFolders = [];
         function spinFolder(title, key) {
             const folder = gui.addFolder(title);
+            pairFolders.push(folder);
             spins[`j${key}`] = folder.add(ui, `j${key}`, 0, 6, 0.5).name('spin j').onChange(push);
             spins[`m${key}`] = folder.add(ui, `m${key}`, -6, 6, 0.5).name('m, around the globe').onChange(push);
             spins[`n${key}`] = folder.add(ui, `n${key}`, -6, 6, 0.5).name('n, along the circles').onChange(push);
@@ -167,24 +253,44 @@
         spinFolder('First spin', 1);
         spinFolder('Second spin', 2);
         const coupling = gui.addFolder('Coupling');
-        coupling.add(ui, 'tilt', 0, 180, 0.5).name('tilt, °').onChange(push);
+        pairFolders.push(coupling);
+        const tiltControl = coupling.add(ui, 'tilt', 0, 180, 0.5).name('tilt, °').onChange(push);
         coupling.add(ui, 'one').name('one total spin').onChange(push);
         const totalControl = coupling.add(ui, 'J', 0, 12, 0.5).name('total spin J').onChange(push);
 
+        const wake = () => { piece.invalidate(); writeAddress(piece.params); };
+        const starFolder = gui.addFolder('Stars');
+        const countControl = starFolder.add(ui, 'count').name('stars on the globe').disable();
+        starFolder.add(ui, 'starSpin', 1, 80, 0.5).name('spin j').onChange(push);
+        starFolder.add(piece.motion, 'wander', 0, 30, 0.1).name('wander, °/s').onChange(wake);
+        starFolder.add(ui, 'scatter').name('Scatter six stars');
+        starFolder.add(ui, 'clear').name('Clear the stars');
+
         function pull() {
             const p = piece.params;
+            ui.wave = p.wave;
+            ui.threadKind = p.winding.join(',');
             [ui.j1, ui.m1, ui.n1] = p.a;
             [ui.j2, ui.m2, ui.n2] = p.b;
             const list = totals(p.a, p.b);
             ui.one = p.total >= 0;
             ui.J = ui.one ? p.total : Math.min(list[list.length - 1], Math.max(list[0], legalTotal(ui.J, list)));
-            Object.assign(ui, { tilt: p.tilt, threads: p.threads, width: p.width, exposure: p.exposure, glow: p.glow, crest: p.crest, contrast: p.contrast, blur: p.blur });
+            ui.count = piece.stars.length;
+            ui.starSpin = p.sharp / 2;
+            Object.assign(ui, { tilt: p.tilt, threads: p.threads, width: p.width, exposure: p.exposure, glow: p.glow, crest: p.crest, tint: p.tint, ripple: p.ripple, contrast: p.contrast, blur: p.blur });
             for (const key of [1, 2]) {
                 const j = Math.max(0.5, ui[`j${key}`]);
                 spins[`m${key}`].min(-j).max(j);
                 spins[`n${key}`].min(-j).max(j);
             }
             totalControl.min(list[0]).max(Math.max(list[0] + 0.5, list[list.length - 1])).enable(ui.one);
+            tiltControl.enable(ui.threadKind === '1,1'); // only circles carry a tilted pair
+            const stars = p.wave === 1;
+            pairFolders.forEach((folder) => folder.show(!stars));
+            starFolder.show(stars);
+            $('globe-note').textContent = stars
+                ? 'Click to set or remove a star. Drag one to move it.'
+                : 'Each dot is one thread.';
             gui.controllersRecursive().forEach((controller) => controller.updateDisplay());
             if (piece.field.empty) say('This pair has no part with that total spin. Choose another <b>J</b>.', 0);
             else if ($('status').textContent.startsWith('This pair has no part')) say('', 1);
@@ -194,6 +300,7 @@
         }
         function push() {
             ui.preset = '';
+            stopTour();
             const a = [ui.j1, ui.m1, ui.n1], b = [ui.j2, ui.m2, ui.n2];
             for (const spin of [a, b]) {
                 spin[0] = Math.round(spin[0] * 2) / 2;
@@ -201,16 +308,61 @@
                 spin[2] = legal(spin[0], spin[2]);
             }
             const list = totals(a, b);
+            const wave = Number(ui.wave);
+            // The first time the stars are asked for, set a few down so there is something to see.
+            const patch = wave === 1 && piece.params.wave !== 1 && piece.stars.length === 0 ? { stars: solid('octahedron') } : {};
             piece.set({
-                a, b, tilt: ui.tilt, total: ui.one ? legalTotal(ui.J, list) : -1,
-                threads: ui.threads, width: ui.width, exposure: ui.exposure, glow: ui.glow, crest: ui.crest, contrast: ui.contrast, blur: ui.blur,
+                ...patch, wave, winding: ui.threadKind.split(',').map(Number),
+                a, b, tilt: ui.tilt, total: ui.one ? legalTotal(ui.J, list) : -1, sharp: Math.round(ui.starSpin * 2),
+                threads: ui.threads, width: ui.width, exposure: ui.exposure, glow: ui.glow, crest: ui.crest, tint: ui.tint,
+                ripple: ui.ripple, contrast: ui.contrast, blur: ui.blur,
             });
             pull();
         }
 
+        // ---- the tour: left alone, the piece moves on to another shape every so often ----
+        const tour = { on: !fromAddress && piece.motion.playing, dwell: 26 };
+        let since = 0, changing = false, before = performance.now();
+        function stopTour() {
+            if (!tour.on) return;
+            tour.on = false;
+            tourControl?.updateDisplay();
+        }
+        function fade(target, ms) {
+            return new Promise((resolve) => {
+                const from = piece.level, started = performance.now();
+                const step = (now) => {
+                    const k = Math.min(1, (now - started) / ms);
+                    piece.level = from + (target - from) * k * k * (3 - 2 * k);
+                    piece.invalidate();
+                    if (k < 1) requestAnimationFrame(step); else resolve();
+                };
+                requestAnimationFrame(step);
+            });
+        }
+        async function moveOn() {
+            const names = Object.keys(PRESETS);
+            const name = names[(names.indexOf(ui.preset) + 1) % names.length];
+            changing = true;
+            await fade(0, 900);
+            if (tour.on) { show(name); say(`<b>${name}</b>`, 6); }
+            await fade(1, 1300);
+            changing = false;
+        }
+        function tick(now) {
+            requestAnimationFrame(tick);
+            const dt = Math.min(1, (now - before) / 1000);
+            before = now;
+            if (!tour.on || !piece.motion.playing || document.hidden || changing) return;
+            since += dt;
+            if (since >= tour.dwell) { since = 0; moveOn(); }
+        }
+        requestAnimationFrame(tick);
+
         const motion = gui.addFolder('Motion').close();
-        const wake = () => { piece.invalidate(); writeAddress(piece.params); };
         const playControl = motion.add(piece.motion, 'playing').name('play').onChange(wake);
+        const tourControl = motion.add(tour, 'on').name('tour the shapes').onChange(() => { since = 0; });
+        motion.add(tour, 'dwell', 8, 120, 1).name('seconds per shape');
         motion.add(piece.motion, 'tumble', -20, 20, 0.1).name('tumble, °/s').onChange(wake);
         motion.add(piece.motion, 'turn', -20, 20, 0.1).name('turn, °/s').onChange(wake);
         motion.add(piece.motion, 'flow', -0.5, 0.5, 0.005).name('flow, cycles/s').onChange(wake);
@@ -218,10 +370,12 @@
         motion.add(piece.motion, 'orbit', -20, 20, 0.1).name('orbit, °/s').onChange(wake);
 
         const look = gui.addFolder('Look').close();
-        look.add(ui, 'threads', 600, piece.maxThreads, 100).name('circles').onFinishChange(push);
+        look.add(ui, 'threads', 600, piece.maxThreads, 100).name('thread count').onFinishChange(push);
         look.add(ui, 'width', 0.4, 3, 0.05).name('thread width').onChange(push);
-        look.add(ui, 'contrast', 0.5, 4, 0.05).name('contrast').onChange(push);
+        look.add(ui, 'contrast', 0.5, 6, 0.05).name('contrast').onChange(push);
+        look.add(ui, 'tint', 0, 1, 0.01).name('phase color').onChange(push);
         look.add(ui, 'crest', 0, 1, 0.01).name('wave crests').onChange(push);
+        look.add(ui, 'ripple', 0, 0.5, 0.005).name('ripple').onChange(push);
         look.add(ui, 'blur', 0, 4, 0.05).name('depth blur').onChange(push);
         look.add(ui, 'exposure', 0.3, 3, 0.01).name('exposure').onChange(push);
         look.add(ui, 'glow', 0, 3, 0.01).name('halo').onChange(push);

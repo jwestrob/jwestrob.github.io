@@ -23,13 +23,16 @@ export function readAddress(keys, defaults) {
     if (!part) continue;
     const [key, value] = part.split('=');
     if (value === undefined) { flags.add(key); continue; }
+    if (value === '') { const empty = Object.keys(keys).find((k) => keys[k] === key); if (empty && Array.isArray(defaults[empty])) found[empty] = []; continue; }
     const name = Object.keys(keys).find((k) => keys[k] === key);
     if (!name) continue;
     const numbers = value.split(',').map(Number);
     if (numbers.some((x) => !Number.isFinite(x))) continue;
-    const expected = Array.isArray(defaults[name]) ? defaults[name].length : 1;
-    if (numbers.length !== expected) continue;
-    found[name] = expected === 1 ? numbers[0] : numbers;
+    // A default that is an empty list stands for a list of any length.
+    const list = Array.isArray(defaults[name]);
+    const expected = list ? defaults[name].length : 1;
+    if (expected > 0 && numbers.length !== expected) continue;
+    found[name] = list ? numbers : numbers[0];
   }
   return { found, flags };
 }

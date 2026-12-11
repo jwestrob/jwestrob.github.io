@@ -85,15 +85,17 @@ On every piece `#still` starts paused, `#about` opens the notes, and
 
 - **Clock Torus** (`clock_torus.html`) is generated outside this repository; the
   page carries its own data and script.
-- **Heliophase** (`heliophase.html`, `assets/js/heliophase.js`): two spherical
-  harmonics lift and tilt a sunflower lattice of gold discs. The latitude
-  profile of each harmonic is tabulated once per disc; the vertex shader does
-  the rest.
-- **Hyperspin** (`hyperspin.html`, `assets/js/hyperspin.js`): the product of two
-  spin waves on the 3-sphere, expanded in total spin by Clebsch–Gordan
-  coefficients. The wave has one value on each Hopf circle, so it is computed
-  once per circle on the CPU and each circle is drawn as a ribbon. The thread
-  count drops by itself when frames run slow.
+- **Heliophase** (`heliophase.html`, `assets/js/heliophase.js`): a sunflower
+  lattice of points pushed in and out by two spherical harmonics, with a line
+  between spiral neighbors the wave moves in opposite directions. Every
+  candidate line is an instance on the GPU; the vertex shader places both ends
+  and drops the line when they moved the same way.
+- **Hyperspin** (`hyperspin.html`, `assets/js/hyperspin.js`): spin waves drawn
+  as threads on the 3-sphere. Threads are circles (Hopf fibers) or torus knots.
+  The wave comes from two coupled spins (a Clebsch–Gordan series) or from stars
+  on a globe (one spin pointing at each star). Either has one value per thread,
+  so it is computed once per thread on the CPU and each thread is drawn as a
+  ribbon. The thread count drops by itself when frames run slow.
 - **Quaternion Julia** (`quaternion_julia.html`, `assets/js/julia.js`): draws a
   cheaper picture at reduced resolution while anything moves, then refines in
   bands once it is at rest and stops drawing when it has converged. `#sequence`

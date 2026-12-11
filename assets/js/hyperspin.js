@@ -1,12 +1,15 @@
-// Hyperspin: the wave of two coupled spins, drawn as circles of light on a 3-sphere.
+// Hyperspin: spin waves drawn as threads of light on a 3-sphere.
 //
 // A point of the 3-sphere is a pair of complex numbers (a, b) with |a|² + |b|² = 1,
-// written here as the unit quaternion Q = a + b j. Multiplying Q on the left by a
-// phase e^{iθ} runs around a great circle: a Hopf fiber. Each fiber sits over one
-// point of an ordinary sphere, and the picture draws thousands of them.
+// written here as the unit quaternion Q = a + b j. Let a turn P times while b turns
+// Q times, (e^{iPθ} a, e^{iQθ} b), and the point runs around a closed thread. With
+// P = Q = 1 the threads are great circles, the Hopf fibers; with (2, 3) they are
+// trefoil knots. Either way the threads fill the sphere, one for each point of a globe.
 //
-// A spin state is a wave on this sphere, D^j_{mn}. Two of them multiplied give a sum
-// of waves, one for each total spin J, weighted by Clebsch–Gordan coefficients.
+// The wave comes from one of two sources. A pair of coupled spins: two Wigner
+// D-functions multiplied, which is a sum over total spin J weighted by Clebsch–Gordan
+// coefficients. Or a set of stars on the globe: one spin pointing at every star at
+// once, which lights a rope of threads over each. Both have one brightness per thread.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -64,6 +67,10 @@ export function totals(a, b) {
   return list;
 }
 
+/** The ways of combing the sphere into threads that the piece offers: turns in each plane. */
+export const WINDINGS = [[1, 1], [1, 2], [2, 3], [2, 5], [3, 4], [3, 5]];
+const sameWinding = (w, v) => w[0] === v[0] && w[1] === v[1];
+
 // ---- quaternions as [real, i, j, k] ---------------------------------------------
 
 const qmul = (p, q) => [
@@ -78,25 +85,53 @@ const versor = (axis, half) => { const s = Math.sin(half); return [Math.cos(half
 /** Turn the 3-vector v by the unit quaternion q. */
 const qturn = (q, v) => qmul(qmul(q, [0, v[0], v[1], v[2]]), qconj(q)).slice(1);
 
-// ---- the wave, one value per circle ---------------------------------------------
+// A point of the globe as a unit vector: the pole comes first.
+const onGlobe = (beta, chi) => [Math.cos(beta), Math.sin(beta) * Math.sin(chi), Math.sin(beta) * Math.cos(chi)];
+const fromGlobe = (n) => [Math.acos(Math.max(-1, Math.min(1, n[0]))), Math.atan2(n[1], n[2])];
 
-const TABLE = 640; // samples of each d-function between the poles
-const R2A = 1 / 1.32471795724474602596; // a sequence whose every prefix covers the sphere evenly
+// ---- the threads ------------------------------------------------------------------
+
+const R2A = 1 / 1.32471795724474602596; // a sequence whose every prefix covers the globe evenly
 const R2B = R2A * R2A;
 
-class SpinField {
+/** One thread for each of `count` points spread evenly over the globe. */
+class Lattice {
   constructor(count) {
     this.count = count;
-    this.beta = new Float32Array(count);
-    this.phi = new Float32Array(count);
-    this.normal = new Float32Array(count * 3); // the point of the ordinary sphere each circle sits over
+    this.eta = new Float32Array(count); // which torus: a = cos η, b = sin η in size
+    this.chi = new Float32Array(count); // which thread on that torus
+    this.normal = new Float32Array(count * 3); // the thread's point on the globe
+    this.seat = new Float32Array(count * 3); // η and the two starting angles, for the shader
     for (let i = 0; i < count; i++) {
       const u = (0.5 + (i + 1) * R2A) % 1, v = (0.5 + (i + 1) * R2B) % 1;
-      const beta = Math.acos(1 - 2 * u), phi = TAU * v;
-      this.beta[i] = beta;
-      this.phi[i] = phi;
-      this.normal.set([Math.cos(beta), Math.sin(beta) * Math.sin(phi), Math.sin(beta) * Math.cos(phi)], i * 3);
+      const beta = Math.acos(1 - 2 * u), chi = TAU * v;
+      this.eta[i] = beta / 2;
+      this.chi[i] = chi;
+      this.normal.set(onGlobe(beta, chi), i * 3);
     }
+    this.wind(1, 1);
+  }
+
+  /** Choose how the threads wind: P turns of a for every Q turns of b. */
+  wind(P, Q) {
+    this.P = P;
+    this.Q = Q;
+    for (let i = 0; i < this.count; i++) this.seat.set(this.seatOf(2 * this.eta[i], this.chi[i]), i * 3);
+  }
+
+  /** Where the thread over the globe point (β, χ) starts. Along it, Q·ξ₁ − P·ξ₂ stays equal to χ. */
+  seatOf(beta, chi) {
+    return [beta / 2, chi / (2 * this.Q), -chi / (2 * this.P)];
+  }
+}
+
+// ---- a wave from two coupled spins ----------------------------------------------
+
+const TABLE = 640; // samples of each d-function between the poles
+
+class SpinField {
+  constructor(lattice) {
+    this.lattice = lattice;
     this.key = '';
     this.empty = false;
   }
@@ -104,8 +139,10 @@ class SpinField {
   /** Build the tables for a pair of spins a = [j, m, n], b = [j, m, n]. */
   configure({ a, b, tilt, total }, active) {
     const [j1, m1, n1] = a, [j2, m2, n2] = b;
+    const { P, Q, eta, seat } = this.lattice;
+    const circles = P === 1 && Q === 1;
     const N = n1 + n2;
-    const key = [j1, m1, n1, j2, n2, active].join(',');
+    const key = [j1, m1, n1, j2, n2, active, P, Q].join(',');
     if (key !== this.key) {
       this.key = key;
       this.N = N;
@@ -129,10 +166,12 @@ class SpinField {
           this.tables[a1 * nm + a2] = table;
           const offset = (a1 * nm + a2) * active;
           for (let i = 0; i < active; i++) {
-            const x = (this.beta[i] / Math.PI) * TABLE, s = Math.min(TABLE - 1, Math.floor(x));
+            const x = ((2 * eta[i]) / Math.PI) * TABLE, s = Math.min(TABLE - 1, Math.floor(x));
             const d = table[s] + (table[s + 1] - table[s]) * (x - s);
-            this.basisRe[offset + i] = d * Math.cos(M * this.phi[i]);
-            this.basisIm[offset + i] = d * Math.sin(M * this.phi[i]);
+            // D^J_{MN} = d · e^{i(M+N)ξ₁} · e^{i(N−M)ξ₂}, taken where the thread starts
+            const angle = (M + N) * seat[3 * i + 1] + (N - M) * seat[3 * i + 2];
+            this.basisRe[offset + i] = d * Math.cos(angle);
+            this.basisIm[offset + i] = d * Math.sin(angle);
           }
         }
       }
@@ -140,10 +179,13 @@ class SpinField {
       this.sumIm = new Float32Array(nJ * active);
     }
 
-    // Tilting the second spin spreads it over its neighbors in m.
+    // Tilting the second spin spreads it over its neighbors in m. Only circles carry
+    // a tilted wave at one brightness each, so other threads keep the spins aligned.
     const nJ = this.Js.length, nm = this.ms.length, n = this.active;
     this.M1 = m1;
-    this.mix = this.ms.map((m) => wignerd(j2, m2, m, tilt * RAD));
+    this.mix = this.ms.map((m) => wignerd(j2, m2, m, circles ? tilt * RAD : 0));
+    // Along a thread the phase turns this many times.
+    this.weight = circles ? 2 * N : (m1 + m2 + N) * P + (N - m1 - m2) * Q;
     this.sumRe.fill(0);
     this.sumIm.fill(0);
     for (let a1 = 0; a1 < nJ; a1++) {
@@ -178,7 +220,7 @@ class SpinField {
     return -Math.PI * tau * (J * (J + 1) - J0 * (J0 + 1));
   }
 
-  /** Write the wave on each circle into out as (real, imaginary) pairs. */
+  /** Write the wave on each thread into out as (real, imaginary) pairs. */
   evaluate(tau, out) {
     const n = this.active;
     out.fill(0, 0, n * 2);
@@ -194,9 +236,10 @@ class SpinField {
     }
   }
 
-  /** The wave on the circle over one point (β, φ) of the ordinary sphere. */
-  at(beta, phi, tau) {
-    const nm = this.ms.length;
+  /** The wave on the thread over one point (β, χ) of the globe. */
+  at(beta, chi, tau) {
+    const nm = this.ms.length, N = this.N;
+    const [, xi1, xi2] = this.lattice.seatOf(beta, chi);
     let re = 0, im = 0;
     const x = (beta / Math.PI) * TABLE, s = Math.min(TABLE - 1, Math.max(0, Math.floor(x)));
     for (let a1 = 0; a1 < this.Js.length; a1++) {
@@ -207,13 +250,95 @@ class SpinField {
         if (!table) continue;
         const d = (table[s] + (table[s + 1] - table[s]) * (x - s)) * this.mix[a2];
         const M = this.M1 + this.ms[a2];
-        pr += d * Math.cos(M * phi);
-        pi += d * Math.sin(M * phi);
+        const angle = (M + N) * xi1 + (N - M) * xi2;
+        pr += d * Math.cos(angle);
+        pi += d * Math.sin(angle);
       }
       const angle = this.phaseOf(a1, tau), c = Math.cos(angle), sn = Math.sin(angle);
       re += c * pr - sn * pi;
       im += sn * pr + c * pi;
     }
+    return [re * this.scale, im * this.scale];
+  }
+}
+
+// ---- a wave from stars on the globe -------------------------------------------------
+
+/**
+ * A spin that points several ways at once. Each star on the globe is a direction, and
+ * the wave is a sum of one sharp bump per star: with circles, Σ ⟨star | (a, b)⟩^{2j},
+ * a superposition of the spin-j states that point at each star. The bump over a star
+ * lights the threads around that star's own thread, so each star becomes a rope.
+ *
+ * For knotted threads the same sum is taken with (a^Q, b^P) scaled to unit length in
+ * place of (a, b), which keeps each bump centered on its star.
+ */
+class StarField {
+  constructor(lattice) {
+    this.lattice = lattice;
+    this.key = '';
+    this.empty = false;
+    this.scale = 1;
+    this.terms = [];
+    this.degree = 20;
+  }
+
+  /** The pair (a^Q, b^P) where the thread over (β, χ) starts, scaled to unit length. */
+  spinor(beta, chi) {
+    const { P, Q } = this.lattice;
+    const big = Math.cos(beta / 2) ** Q, small = Math.sin(beta / 2) ** P, size = Math.hypot(big, small) || 1, half = chi / 2;
+    return [(big / size) * Math.cos(half), (big / size) * Math.sin(half), (small / size) * Math.cos(half), -(small / size) * Math.sin(half)];
+  }
+
+  configure(stars, degree, active) {
+    const { P, Q, eta, chi } = this.lattice;
+    const key = [active, P, Q].join(',');
+    if (key !== this.key) {
+      this.key = key;
+      this.active = active;
+      this.power = new Float32Array(active * 4);
+      for (let i = 0; i < active; i++) this.power.set(this.spinor(2 * eta[i], chi[i]), i * 4);
+    }
+    this.terms = stars.map((n) => this.spinor(...fromGlobe(n)));
+    this.degree = degree;
+    this.weight = degree * P * Q; // along a thread the phase turns this many times
+    this.empty = stars.length === 0;
+  }
+
+  sum(uRe, uIm, vRe, vIm) {
+    const n = this.degree;
+    let re = 0, im = 0;
+    for (const [aRe, aIm, bRe, bIm] of this.terms) {
+      // ⟨star | thread⟩ = conj(A) u + conj(B) v
+      const fRe = aRe * uRe + aIm * uIm + bRe * vRe + bIm * vIm;
+      const fIm = aRe * uIm - aIm * uRe + bRe * vIm - bIm * vRe;
+      const size = fRe * fRe + fIm * fIm;
+      if (size < 1e-12) continue;
+      const height = Math.exp(0.5 * n * Math.log(size));
+      if (height < 1e-7) continue;
+      const angle = n * Math.atan2(fIm, fRe);
+      re += height * Math.cos(angle);
+      im += height * Math.sin(angle);
+    }
+    return [re, im];
+  }
+
+  evaluate(tau, out) {
+    const n = this.active, power = this.power;
+    let peak = 1e-30;
+    for (let i = 0; i < n; i++) {
+      const [re, im] = this.sum(power[4 * i], power[4 * i + 1], power[4 * i + 2], power[4 * i + 3]);
+      out[2 * i] = re;
+      out[2 * i + 1] = im;
+      const size = re * re + im * im;
+      if (size > peak) peak = size;
+    }
+    this.scale = 1 / Math.sqrt(peak);
+    for (let i = 0; i < 2 * n; i++) out[i] *= this.scale;
+  }
+
+  at(beta, chi) {
+    const [re, im] = this.sum(...this.spinor(beta, chi));
     return [re * this.scale, im * this.scale];
   }
 }
@@ -226,22 +351,23 @@ uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
 uniform mat4 uTurn;      // the rotation in four dimensions
 uniform vec2 uViewport;  // drawing buffer, pixels
+uniform vec2 uWind;      // turns in each of the two planes along one thread
 uniform float uWidth;    // half-width of a thread, pixels
 uniform float uGain;
 uniform float uContrast;
-uniform float uTwoN;     // color cycles along each circle
+uniform float uWeight;   // color cycles along each thread
 uniform float uPhase;
+uniform float uRipple;   // how far the wave pushes a thread toward the next torus
 uniform float uFocus;    // distance from the eye that is sharp
 uniform float uBlur;     // pixels of blur per unit of defocus
 uniform vec2 uFade;      // threads fade out between these radii
 uniform float uHaze;
-uniform float uEven;     // lifts the large outer circles against the crowded center
-uniform float uSwell;    // threads thicken where the projection magnifies
+uniform float uEven;     // lifts the large outer threads against the crowded center
 uniform float uSolo;
 in float aT;
 in float aSide;
-in vec2 aBase;           // the circle's point on the ordinary sphere: (β, φ)
-in vec2 aField;          // the wave on this circle
+in vec3 aSeat;           // which torus the thread lies on, and where on it the thread starts
+in vec2 aField;          // the wave on this thread
 in float aRand;
 out float vAcross;
 out float vPhase;
@@ -249,20 +375,24 @@ out float vLight;
 
 void main() {
   float lit = dot(aField, aField);
-  // A soft floor keeps faint circles dark, so the lit ropes stand apart.
+  // A soft floor keeps faint threads dark, so the lit ropes stand apart.
   float light = uSolo > 0.5 ? 1.0 : pow(lit, uContrast) * smoothstep(0.02, 0.22, lit);
   if (light < 0.003) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
 
   float theta = aT * 6.28318530718;
-  float eta = 0.5 * aBase.x;
-  float x1 = theta + 0.5 * aBase.y, x2 = theta - 0.5 * aBase.y;
+  float phase = (lit > 1e-10 ? atan(aField.y, aField.x) : 0.0) + uWeight * theta + uPhase;
+  float swing = uRipple * sqrt(lit);
+  float eta = clamp(aSeat.x + swing * cos(phase), 0.002, 1.5688);
+  float turning = -swing * uWeight * sin(phase);
+  float x1 = uWind.x * theta + aSeat.y, x2 = uWind.y * theta + aSeat.z;
   float ce = cos(eta), se = sin(eta);
   vec4 q = vec4(ce * cos(x1), ce * sin(x1), se * cos(x2), se * sin(x2));
-  vec4 dq = vec4(-q.y, q.x, -q.w, q.z);
+  vec4 dq = vec4(-uWind.x * q.y, uWind.x * q.x, -uWind.y * q.w, uWind.y * q.z)
+          + turning * vec4(-se * cos(x1), -se * sin(x1), ce * cos(x2), ce * sin(x2));
   q = uTurn * q;
   dq = uTurn * dq;
 
-  // Stereographic projection from the pole q.w = 1, and its derivative along the circle.
+  // Stereographic projection from the pole q.w = 1, and its derivative along the thread.
   float k = 1.0 / max(1.0 - q.w, 1e-4);
   vec3 X = q.xyz * k;
   vec3 T = (dq.xyz + X * dq.w) * k;
@@ -276,7 +406,7 @@ void main() {
 
   float depth = -mv.z;
   float blur = uBlur * abs(depth - uFocus) / max(depth, 0.2);
-  float core = uWidth * (0.8 + 0.4 * aRand) * pow(min(k, 6.0), uSwell);
+  float core = uWidth * (0.8 + 0.4 * aRand);
   float width = core + blur;
   clip.xy += normal * aSide * width * 2.0 / uViewport * clip.w;
   gl_Position = clip;
@@ -285,8 +415,8 @@ void main() {
   float fade = (1.0 - smoothstep(uFade.x, uFade.y, radius)) * smoothstep(0.3, 1.4, depth);
   float haze = exp(-uHaze * max(depth - uFocus, 0.0));
   vAcross = aSide;
-  vPhase = atan(aField.y, aField.x) + uTwoN * theta + uPhase;
-  vLight = uGain * light * fade * haze * (core / width) * (0.7 + 0.6 * aRand) * pow(min(k, 6.0), uEven - uSwell);
+  vPhase = phase;
+  vLight = uGain * light * fade * haze * (core / width) * (0.7 + 0.6 * aRand) * pow(min(k, 6.0), uEven);
 }`;
 
 const THREAD_FRAGMENT = /* glsl */ `
@@ -296,6 +426,7 @@ uniform vec3 uCool;
 uniform vec3 uSoloTint;
 uniform float uCrest;
 uniform float uBalance;
+uniform float uTint;     // how much the phase colors the thread; zero leaves it all gold
 uniform float uSolo;
 in float vAcross;
 in float vPhase;
@@ -304,52 +435,61 @@ out vec4 outColor;
 void main() {
   float edge = 1.0 - vAcross * vAcross;
   float c = cos(vPhase);
-  vec3 tint = mix(uCool, uWarm, smoothstep(-0.7, 0.7, c + uBalance));
+  vec3 tint = mix(uWarm, mix(uCool, uWarm, smoothstep(-0.7, 0.7, c + uBalance)), uTint);
   float crest = mix(1.0, c * c, uCrest);
   if (uSolo > 0.5) { tint = uSoloTint; crest = 1.0; }
   outColor = vec4(tint * (vLight * edge * edge * crest), 1.0);
 }`;
 
 export const DEFAULTS = {
+  wave: 0, // 0: two coupled spins; 1: stars on the globe
+  winding: [1, 1], // turns in each plane along one thread; [1, 1] makes circles
   a: [6, 0, 0], // the first spin: j, m, n
   b: [1, 0, 0], // the second spin
   tilt: 90, // degrees between the two spins' axes
   total: -1, // keep one total spin J; -1 keeps them all
+  stars: [], // the stars, as pairs of angles on the globe
+  sharp: 20, // twice the spin of the starred wave: higher draws tighter ropes
   threads: 5000,
   width: 0.85, // half-width of a thread, CSS pixels
   exposure: 1.0,
   glow: 0.7,
   crest: 0.3, // how dark the zero crossings of the wave are
+  tint: 1, // how much the phase colors a thread
+  ripple: 0, // how far the wave pushes each thread off its torus
   contrast: 1.3,
   blur: 0.4, // depth of field
 };
 
-const SEGMENTS = 200;
+const MAX_STARS = 40;
 
 export class Hyperspin {
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{params?: object, motion?: object, globe?: HTMLCanvasElement, onChange?: Function, maxThreads?: number}} options
+   * @param {{params?: object, motion?: object, globe?: HTMLCanvasElement, onChange?: Function, onStars?: Function, maxThreads?: number}} options
    */
-  constructor(canvas, { params = {}, motion = {}, globe = null, onChange = null, maxThreads = 9000 } = {}) {
+  constructor(canvas, { params = {}, motion = {}, globe = null, onChange = null, onStars = null, maxThreads = 9000 } = {}) {
     this.canvas = canvas;
     this.params = { ...DEFAULTS, ...params };
-    this.motion = { playing: true, tumble: 4, turn: 2, flow: 0.05, couple: 0.012, orbit: 1.5, ...motion };
+    this.motion = { playing: true, tumble: 4, turn: 2, flow: 0.05, couple: 0.012, wander: 0, orbit: 1.5, ...motion };
     this.onChange = onChange;
+    this.onStars = onStars;
     this.maxThreads = maxThreads;
     this.auto = true; // lower the thread count when frames run slow
     this.quality = matchMedia('(max-width: 800px), (pointer: coarse)').matches ? 0.6 : 1;
     this.sharpness = 1; // share of the screen's own pixel density
     this.h = [1, 0, 0, 0]; // left factor: tumbles the whole sphere
-    this.g = [1, 0, 0, 0]; // right factor: turns the state on its ordinary sphere
+    this.g = [1, 0, 0, 0]; // right factor: turns the globe
     this.tumbleAxis = [0, 0.92, 0.39];
     this.turnAxis = [0.5, 0.84, 0.21];
     this.phase = 0;
     this.tau = 0;
     this.insets = [0, 0];
-    this.solo = null; // the highlighted circle, as a point [β, φ] of the ordinary sphere
+    this.solo = null; // the highlighted thread, as a point [β, χ] of the globe
+    this.stars = []; // each a unit vector on the globe, with its own slow drift
     this.dirty = true;
     this.slow = 0;
+    this.level = 1; // overall brightness, for fading between shapes
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
     this.renderer.setClearColor(0x000000, 1);
@@ -367,8 +507,11 @@ export class Hyperspin {
     // The controls move the view from inside their own event handlers, so ask for a redraw whenever they do.
     this.controls.addEventListener('change', () => { this.dirty = true; });
 
-    this.field = new SpinField(maxThreads);
+    this.lattice = new Lattice(maxThreads);
+    this.pair = new SpinField(this.lattice);
+    this.sky = new StarField(this.lattice);
     this.build();
+    this.setStars(this.params.stars);
     this.configure();
 
     this.globe = globe;
@@ -384,57 +527,49 @@ export class Hyperspin {
     this.pending = requestAnimationFrame(this.loop);
   }
 
-  build() {
-    const points = SEGMENTS + 1;
-    const t = new Float32Array(points * 2), side = new Float32Array(points * 2);
-    const index = new Uint16Array(SEGMENTS * 6);
-    for (let s = 0; s < points; s++) {
-      t[2 * s] = t[2 * s + 1] = s / SEGMENTS;
-      side[2 * s] = -1;
-      side[2 * s + 1] = 1;
-    }
-    for (let s = 0; s < SEGMENTS; s++) index.set([2 * s, 2 * s + 1, 2 * s + 2, 2 * s + 1, 2 * s + 3, 2 * s + 2], s * 6);
-    const strip = { t: new THREE.BufferAttribute(t, 1), side: new THREE.BufferAttribute(side, 1), index: new THREE.BufferAttribute(index, 1) };
+  /** The wave now on show. */
+  get field() {
+    return this.params.wave === 1 ? this.sky : this.pair;
+  }
 
+  build() {
     const n = this.maxThreads;
-    const base = new Float32Array(n * 2), rand = new Float32Array(n);
+    const rand = new Float32Array(n);
     for (let i = 0; i < n; i++) {
-      base[2 * i] = this.field.beta[i];
-      base[2 * i + 1] = this.field.phi[i];
       rand[i] = (Math.sin(i * 12.9898) * 43758.5453) % 1;
       if (rand[i] < 0) rand[i] += 1;
     }
+    this.seat = new THREE.InstancedBufferAttribute(this.lattice.seat, 3);
+    this.seat.setUsage(THREE.DynamicDrawUsage);
     this.wave = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2);
     this.wave.setUsage(THREE.DynamicDrawUsage);
 
     const geometry = (attributes) => {
       const g = new THREE.InstancedBufferGeometry();
-      g.setAttribute('aT', strip.t);
-      g.setAttribute('aSide', strip.side);
-      g.setIndex(strip.index);
       for (const [name, attribute] of Object.entries(attributes)) g.setAttribute(name, attribute);
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 8);
       return g;
     };
-    this.threads = geometry({
-      aBase: new THREE.InstancedBufferAttribute(base, 2), aField: this.wave, aRand: new THREE.InstancedBufferAttribute(rand, 1),
-    });
-    this.soloBase = new THREE.InstancedBufferAttribute(new Float32Array(2), 2);
-    this.soloBase.setUsage(THREE.DynamicDrawUsage);
+    this.threads = geometry({ aSeat: this.seat, aField: this.wave, aRand: new THREE.InstancedBufferAttribute(rand, 1) });
+    this.soloSeat = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
+    this.soloSeat.setUsage(THREE.DynamicDrawUsage);
     this.soloWave = new THREE.InstancedBufferAttribute(new Float32Array([1, 0]), 2);
+    this.soloWave.setUsage(THREE.DynamicDrawUsage);
     this.soloGeometry = geometry({
-      aBase: this.soloBase, aField: this.soloWave, aRand: new THREE.InstancedBufferAttribute(new Float32Array([0.5]), 1),
+      aSeat: this.soloSeat, aField: this.soloWave, aRand: new THREE.InstancedBufferAttribute(new Float32Array([0.5]), 1),
     });
     this.soloGeometry.instanceCount = 1;
+    this.strip(200);
 
     // Values shared by both materials are shared by reference.
     this.shared = {
       uTurn: { value: new THREE.Matrix4() }, uViewport: { value: new THREE.Vector2(1, 1) },
-      uTwoN: { value: 0 }, uPhase: { value: 0 }, uFocus: { value: 8 }, uBlur: { value: 0 },
+      uWind: { value: new THREE.Vector2(1, 1) }, uWeight: { value: 0 }, uPhase: { value: 0 }, uRipple: { value: 0 },
+      uFocus: { value: 8 }, uBlur: { value: 0 },
       uFade: { value: new THREE.Vector2(2.5, 5.2) }, uHaze: { value: 0.1 },
       uWarm: { value: new THREE.Vector3(1.25, 0.86, 0.28) }, uCool: { value: new THREE.Vector3(0.33, 0.47, 0.72) },
-      uSoloTint: { value: new THREE.Vector3(1.0, 0.95, 0.82) }, uBalance: { value: 0.4 },
-      uEven: { value: 0.35 }, uSwell: { value: 0 },
+      uSoloTint: { value: new THREE.Vector3(1.0, 0.95, 0.82) }, uBalance: { value: 0.4 }, uTint: { value: 1 },
+      uEven: { value: 0.35 },
     };
     const material = (own) => new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: THREAD_VERTEX, fragmentShader: THREAD_FRAGMENT,
@@ -457,11 +592,38 @@ export class Hyperspin {
     this.scene.add(this.mesh, this.soloMesh);
   }
 
-  get active() {
-    return Math.max(200, Math.min(this.maxThreads, Math.round(this.params.threads * this.quality)));
+  /** Give every thread a ribbon of this many pieces. Longer, knotted threads need more. */
+  strip(segments) {
+    if (segments === this.segments) return;
+    this.segments = segments;
+    const points = segments + 1;
+    const t = new Float32Array(points * 2), side = new Float32Array(points * 2);
+    const index = new Uint16Array(segments * 6);
+    for (let s = 0; s < points; s++) {
+      t[2 * s] = t[2 * s + 1] = s / segments;
+      side[2 * s] = -1;
+      side[2 * s + 1] = 1;
+    }
+    for (let s = 0; s < segments; s++) index.set([2 * s, 2 * s + 1, 2 * s + 2, 2 * s + 1, 2 * s + 3, 2 * s + 2], s * 6);
+    const shared = { aT: new THREE.BufferAttribute(t, 1), aSide: new THREE.BufferAttribute(side, 1) };
+    const order = new THREE.BufferAttribute(index, 1);
+    for (const g of [this.threads, this.soloGeometry]) {
+      g.setAttribute('aT', shared.aT);
+      g.setAttribute('aSide', shared.aSide);
+      g.setIndex(order);
+    }
   }
 
-  /** Recompute the wave's tables after the spins, the tilt, or the thread count change. */
+  /** Knotted threads are longer, so fewer of them carry the same length of light. */
+  get stretch() {
+    return Math.max(this.lattice.P, this.lattice.Q) ** 0.85;
+  }
+
+  get active() {
+    return Math.max(200, Math.min(this.maxThreads, Math.round((this.params.threads * this.quality) / this.stretch)));
+  }
+
+  /** Recompute the wave's tables after the spins, the stars, the winding, or the thread count change. */
   configure() {
     const p = this.params;
     for (const spin of [p.a, p.b]) {
@@ -469,23 +631,65 @@ export class Hyperspin {
       spin[1] = legal(spin[0], spin[1]);
       spin[2] = legal(spin[0], spin[2]);
     }
-    this.field.configure(p, this.active);
-    this.threads.instanceCount = this.field.active;
+    p.wave = p.wave === 1 ? 1 : 0;
+    const winding = WINDINGS.find((w) => sameWinding(w, p.winding)) || WINDINGS[0];
+    p.winding = [...winding];
+    if (winding[0] !== this.lattice.P || winding[1] !== this.lattice.Q) {
+      this.lattice.wind(winding[0], winding[1]);
+      this.seat.needsUpdate = true;
+      this.strip(Math.min(800, 200 * Math.max(winding[0], winding[1])));
+    }
+    const active = this.active;
+    p.sharp = Math.max(2, Math.min(160, Math.round(p.sharp)));
+    if (p.wave === 1) this.sky.configure(this.stars.map((s) => s.n), p.sharp, active);
+    else this.pair.configure(p, active);
+    this.threads.instanceCount = active;
     this.jump = true; // let the exposure follow at once
     this.dirty = true;
   }
 
   set(patch) {
-    const before = JSON.stringify([this.params.a, this.params.b, this.params.tilt, this.params.total, this.params.threads]);
+    const watched = () => JSON.stringify([this.params.wave, this.params.winding, this.params.a, this.params.b, this.params.tilt, this.params.total, this.params.sharp, this.params.threads]);
+    const before = watched();
+    if (patch.stars) this.setStars(patch.stars);
     Object.assign(this.params, patch);
-    const after = JSON.stringify([this.params.a, this.params.b, this.params.tilt, this.params.total, this.params.threads]);
-    if (before !== after) this.configure();
+    if (patch.stars || before !== watched()) this.configure();
     this.dirty = true;
     this.onChange?.(this.params);
   }
 
   invalidate() {
     this.dirty = true;
+  }
+
+  // ---- stars ------------------------------------------------------------------------
+
+  /** Replace the stars with a flat list of angle pairs [β₁, χ₁, β₂, χ₂, …]. */
+  setStars(flat) {
+    this.stars = [];
+    for (let k = 0; k + 1 < flat.length && this.stars.length < MAX_STARS; k += 2) this.addStar(onGlobe(flat[k], flat[k + 1]), false);
+    this.params.stars = this.starList();
+  }
+
+  addStar(n, announce = true) {
+    if (this.stars.length >= MAX_STARS) return;
+    // Each star drifts around its own axis when wandering is on. The axes are fixed by the star's number.
+    const k = this.stars.length, a = 2.399963 * (k + 1), b = Math.acos(1 - 2 * (((k + 1) * 0.6180339887) % 1));
+    this.stars.push({ n: [...n], axis: [Math.cos(b), Math.sin(b) * Math.cos(a), Math.sin(b) * Math.sin(a)], rate: 0.6 + 0.8 * (((k + 1) * 0.7548776662) % 1) });
+    if (announce) this.starsChanged();
+  }
+
+  /** The stars as a flat list of angle pairs, for saving. */
+  starList() {
+    return this.stars.flatMap((s) => fromGlobe(s.n).map((x) => +x.toFixed(4)));
+  }
+
+  starsChanged() {
+    this.params.stars = this.starList();
+    if (this.params.wave === 1) this.sky.configure(this.stars.map((s) => s.n), this.params.sharp, this.active);
+    this.dirty = true;
+    this.onStars?.(this.stars.length);
+    this.onChange?.(this.params);
   }
 
   /** Leave room for panels at the left and right, in CSS pixels. */
@@ -527,6 +731,13 @@ export class Hyperspin {
     if (m.turn) this.g = qunit(qmul(versor(this.turnAxis, 0.5 * m.turn * RAD * dt), this.g));
     this.phase = (this.phase + TAU * m.flow * dt) % TAU;
     this.tau += m.couple * dt;
+    if (m.wander && this.params.wave === 1 && this.stars.length) {
+      for (const star of this.stars) {
+        if (star.held) continue;
+        star.n = qturn(versor(star.axis, 0.5 * m.wander * star.rate * RAD * dt), star.n);
+      }
+      this.sky.configure(this.stars.map((s) => s.n), this.params.sharp, this.active);
+    }
     this.dirty = true;
   }
 
@@ -573,7 +784,8 @@ export class Hyperspin {
   }
 
   render() {
-    const p = this.params, f = this.field, u = this.shared;
+    const p = this.params, f = this.field, u = this.shared, lattice = this.lattice;
+    const active = this.threads.instanceCount;
     f.evaluate(this.tau, this.wave.array);
     this.wave.needsUpdate = true;
 
@@ -584,35 +796,40 @@ export class Hyperspin {
       const v = qmul(qmul(this.h, e), gc);
       turn[c * 4] = v[0]; turn[c * 4 + 1] = v[1]; turn[c * 4 + 2] = v[2]; turn[c * 4 + 3] = v[3];
     }
-    u.uTwoN.value = 2 * f.N;
+    u.uWind.value.set(lattice.P, lattice.Q);
+    u.uWeight.value = f.weight;
     u.uPhase.value = this.phase;
+    u.uRipple.value = p.ripple;
+    u.uTint.value = p.tint;
     u.uFocus.value = this.camera.position.length();
     u.uBlur.value = p.blur * 5 * this.ratio;
 
     // Expose for how much of the sphere is lit, so a single ring and a full weave both read well.
     const wave = this.wave.array;
     let sum = 0;
-    for (let i = 0; i < f.active; i++) {
+    for (let i = 0; i < active; i++) {
       const lit = wave[2 * i] * wave[2 * i] + wave[2 * i + 1] * wave[2 * i + 1];
       sum += lit ** p.contrast * Math.min(1, Math.max(0, (lit - 0.02) / 0.2));
     }
-    const share = Math.max(0.004, sum / f.active);
+    const share = Math.max(0.004, sum / active);
     this.share = this.share && !this.jump ? this.share + (share - this.share) * 0.08 : share;
     this.jump = false;
 
     const m = this.material.uniforms;
     m.uWidth.value = p.width * this.ratio;
-    m.uGain.value = 0.3 * (3600 / f.active) * Math.min(2.5, Math.max(0.35, (0.06 / this.share) ** 0.65));
+    m.uGain.value = this.level * 0.3 * (3600 / (active * this.stretch)) * Math.min(2.5, Math.max(0.35, (0.06 / this.share) ** 0.65));
     m.uContrast.value = p.contrast;
     m.uCrest.value = p.crest;
 
     this.soloMesh.visible = !!this.solo;
     if (this.solo) {
-      this.soloBase.array.set(this.solo);
-      this.soloBase.needsUpdate = true;
+      this.soloSeat.array.set(lattice.seatOf(this.solo[0], this.solo[1]));
+      this.soloSeat.needsUpdate = true;
+      this.soloWave.array.set(f.at(this.solo[0], this.solo[1], this.tau));
+      this.soloWave.needsUpdate = true;
       const s = this.soloMaterial.uniforms;
       s.uWidth.value = p.width * this.ratio * 2.2;
-      s.uGain.value = 1.6;
+      s.uGain.value = 1.6 * this.level;
     }
 
     this.renderer.setRenderTarget(this.glow.scene);
@@ -634,57 +851,95 @@ export class Hyperspin {
     this.dirty = true;
   }
 
-  // ---- the ordinary sphere: one dot for every circle ---------------------------------
+  // ---- the globe: one dot for every thread, and the stars -----------------------------
+
+  /** Where a point of the globe falls on the small picture: right, up, and toward the eye. */
+  globeView(n) {
+    const seen = qturn(this.g, n), ct = Math.cos(this.globeTilt), st = Math.sin(this.globeTilt);
+    return [seen[1], seen[0] * ct - seen[2] * st, seen[0] * st + seen[2] * ct];
+  }
 
   bindGlobe() {
     const globe = this.globe;
     this.globeContext = globe.getContext('2d');
     this.globeTilt = 0.38;
-    let drag = null;
+    let grab = null;
     const local = (event) => {
       const box = globe.getBoundingClientRect();
       const R = box.width * 0.43;
-      return [(event.clientX - box.left - box.width / 2) / R, -(event.clientY - box.top - box.height / 2) / R, R];
+      return [(event.clientX - box.left - box.width / 2) / R, -(event.clientY - box.top - box.height / 2) / R];
     };
-    const point = (event) => {
-      const [x, y] = local(event);
+    // The point of the globe under the cursor, as a unit vector in the globe's own frame.
+    const under = (x, y) => {
       const r2 = x * x + y * y;
       if (r2 > 1) return null;
-      // screen (x right, y up, z toward the eye) back to the sphere's own frame, then to the state's frame
       const z = Math.sqrt(1 - r2), ct = Math.cos(this.globeTilt), st = Math.sin(this.globeTilt);
-      const seen = [y * ct + z * st, x, -y * st + z * ct];
-      const n = qturn(qconj(this.g), seen);
-      return [Math.acos(Math.max(-1, Math.min(1, n[0]))), Math.atan2(n[1], n[2])];
+      return qturn(qconj(this.g), [y * ct + z * st, x, -y * st + z * ct]);
+    };
+    const starUnder = (x, y) => {
+      if (this.params.wave !== 1) return -1;
+      let best = -1, least = 0.11;
+      this.stars.forEach((star, k) => {
+        const [sx, sy, sz] = this.globeView(star.n);
+        const d = Math.hypot(sx - x, sy - y);
+        if (sz >= 0 && d < least) { least = d; best = k; }
+      });
+      return best;
     };
     globe.addEventListener('pointerdown', (event) => {
       try { globe.setPointerCapture(event.pointerId); } catch { /* a synthetic pointer cannot be captured */ }
-      drag = local(event);
+      const [x, y] = local(event);
+      const star = starUnder(x, y);
+      grab = { star, x, y, moved: false };
+      if (star >= 0) this.stars[star].held = true;
     });
     globe.addEventListener('pointermove', (event) => {
-      if (drag) {
-        const [x, y, R] = local(event);
-        const dx = x - drag[0], dy = y - drag[1];
-        drag = [x, y, R];
-        const ct = Math.cos(this.globeTilt), st = Math.sin(this.globeTilt);
-        const up = [ct, 0, -st], right = [0, 1, 0];
-        // dragging right turns the near side to the right; dragging up turns it up
-        const spin = qmul(versor(up, -dx / 2), versor(right, dy / 2));
-        this.g = qunit(qmul(spin, this.g));
-        this.globeHeld = true;
+      const [x, y] = local(event);
+      if (grab) {
+        const dx = x - grab.x, dy = y - grab.y;
+        if (Math.hypot(dx, dy) > 0.03) grab.moved = true;
+        if (grab.star >= 0) {
+          const n = under(x, y);
+          if (n && grab.moved) { this.stars[grab.star].n = n; this.starsChanged(); }
+        } else if (grab.moved) {
+          const ct = Math.cos(this.globeTilt), st = Math.sin(this.globeTilt);
+          const up = [ct, 0, -st], right = [0, 1, 0];
+          // dragging right turns the near side to the right; dragging up turns it up
+          const spin = qmul(versor(up, -dx / 2), versor(right, dy / 2));
+          this.g = qunit(qmul(spin, this.g));
+          grab.x = x;
+          grab.y = y;
+        }
       }
-      this.solo = point(event);
+      const n = under(x, y);
+      this.solo = n ? fromGlobe(n) : null;
+      globe.style.cursor = starUnder(x, y) >= 0 ? 'pointer' : '';
       this.dirty = true;
     });
-    const release = () => { drag = null; };
+    const release = (event) => {
+      if (!grab) return;
+      const { star, moved } = grab;
+      if (star >= 0 && this.stars[star]) this.stars[star].held = false;
+      grab = null;
+      if (moved || this.params.wave !== 1 || event.type === 'pointercancel') return;
+      // A click: on a star it takes the star away, on open globe it sets a new one down.
+      if (star >= 0) {
+        this.stars.splice(star, 1);
+        this.starsChanged();
+      } else {
+        const n = under(...local(event));
+        if (n) this.addStar(n);
+      }
+    };
     globe.addEventListener('pointerup', release);
     globe.addEventListener('pointercancel', release);
     globe.addEventListener('pointerleave', () => {
-      if (!drag) { this.solo = null; this.dirty = true; }
+      if (!grab) { this.solo = null; this.dirty = true; }
     });
   }
 
   drawGlobe() {
-    const canvas = this.globe, ctx = this.globeContext, f = this.field;
+    const canvas = this.globe, ctx = this.globeContext;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const size = Math.round(canvas.clientWidth * ratio);
     if (!size) return;
@@ -693,7 +948,7 @@ export class Hyperspin {
     const R = size * 0.43, cx = size / 2, cy = size / 2;
     const ct = Math.cos(this.globeTilt), st = Math.sin(this.globeTilt);
     const ex = qturn(this.g, [1, 0, 0]), ey = qturn(this.g, [0, 1, 0]), ez = qturn(this.g, [0, 0, 1]);
-    const n = f.active, wave = this.wave.array, normal = f.normal;
+    const n = this.threads.instanceCount, wave = this.wave.array, normal = this.lattice.normal;
     const LEVELS = 10;
     const front = Array.from({ length: LEVELS }, () => []), back = [];
     for (let i = 0; i < n; i++) {
@@ -725,14 +980,31 @@ export class Hyperspin {
     ctx.beginPath();
     ctx.arc(cx, cy, R + 2.5 * ratio, 0, TAU);
     ctx.stroke();
+
+    if (this.params.wave === 1) {
+      // Stars: a pale ring with a dark center in front, a faint ring for those behind.
+      for (const star of this.stars) {
+        const [x, y, z] = this.globeView(star.n);
+        ctx.beginPath();
+        ctx.arc(cx + x * R, cy - y * R, (z >= 0 ? 4.4 : 3) * ratio, 0, TAU);
+        if (z >= 0) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+          ctx.fill();
+          ctx.strokeStyle = '#fff6dc';
+          ctx.lineWidth = 1.5 * ratio;
+        } else {
+          ctx.strokeStyle = 'rgba(236, 230, 214, 0.32)';
+          ctx.lineWidth = ratio;
+        }
+        ctx.stroke();
+      }
+    }
     if (this.solo) {
-      const [beta, phi] = this.solo;
-      const a = Math.cos(beta), b = Math.sin(beta) * Math.sin(phi), c = Math.sin(beta) * Math.cos(phi);
-      const pole = a * ex[0] + b * ey[0] + c * ez[0], side = a * ex[1] + b * ey[1] + c * ez[1], near = a * ex[2] + b * ey[2] + c * ez[2];
+      const [x, y] = this.globeView(onGlobe(this.solo[0], this.solo[1]));
       ctx.strokeStyle = '#fff6dc';
       ctx.lineWidth = 1.5 * ratio;
       ctx.beginPath();
-      ctx.arc(cx + side * R, cy - (pole * ct - near * st) * R, 5 * ratio, 0, TAU);
+      ctx.arc(cx + x * R, cy - y * R, 5 * ratio, 0, TAU);
       ctx.stroke();
     }
   }
