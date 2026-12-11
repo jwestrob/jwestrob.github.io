@@ -45,10 +45,8 @@ const PUBLIC_DIRECTORIES = [
   "contact",
   "js",
   "data",
-  "assets/art",
   "assets/css",
   "assets/js",
-  "assets/poster",
   "assets/images",
 ];
 

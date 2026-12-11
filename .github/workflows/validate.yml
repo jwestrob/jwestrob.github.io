@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Validate HTML
-        run: npx -y html-validate "index.html" "404.html" "about/index.html" "projects/index.html" "publications/index.html" "cv/index.html" "art/index.html" "contact/index.html" "links/index.html" "writing/index.html" --config .htmlvalidate.json
+        run: npx -y html-validate "index.html" "404.html" "about/index.html" "projects/index.html" "publications/index.html" "cv/index.html" "art/index.html" "contact/index.html" "links/index.html" "writing/index.html" "hyperspin.html" "heliophase.html" "quasicrystal.html" "quaternion_julia.html" "clock_torus.html" --config .htmlvalidate.json
 
       - name: Check internal links
         run: |
@@ -27,4 +27,4 @@ jobs:
           python3 -m json.tool data/structures/protein-fragment.json >/dev/null
           python3 -m py_compile scripts/update_scholar.py scripts/prepare_structure.py scripts/devserve.py
           node --check js/site.js
-          node --check assets/js/julia.js
+          for f in assets/js/*.js; do node --check "$f"; done
