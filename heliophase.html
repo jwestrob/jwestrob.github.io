@@ -6,10 +6,10 @@
     <title>Heliophase — Jacob West‑Roberts</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Two waves on a sphere of gold sequins. Each sequin leans with the slope of the surface and flashes when it catches a lamp." />
+    <meta name="description" content="A sphere of points pushed in and out by two spherical harmonics, with lines between the points the wave pulls apart. The rays grow and fall back as the harmonics trade places." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Heliophase — Jacob West-Roberts" />
-    <meta property="og:description" content="Two waves on a sphere of gold sequins. Each sequin leans with the slope of the surface and flashes when it catches a lamp." />
+    <meta property="og:description" content="A sphere of points pushed in and out by two spherical harmonics, with lines between the points the wave pulls apart. The rays grow and fall back as the harmonics trade places." />
     <meta property="og:image" content="https://jwestrob.github.io/assets/images/art/heliophase.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="900" />
@@ -44,44 +44,39 @@
         </div>
     </header>
 
-    <canvas id="c" role="img" aria-label="A sphere covered in small gold discs that ripple and glitter as two waves travel around it"></canvas>
+    <canvas id="c" role="img" aria-label="A burst of fine gold rays around a bright center, growing and falling back as it turns"></canvas>
 
     <aside id="about" aria-label="About this piece">
         <p class="kicker">Heliophase</p>
-        <p class="lede">Two waves on a sphere of gold sequins. Each sequin leans with the slope of the surface and flashes when it catches a lamp.</p>
+        <p class="lede">A sphere of points pushed in and out by two spherical harmonics. Lines join the points the wave pulls apart, and the rays grow and fall back as the harmonics trade places.</p>
 
         <details id="about-details">
             <summary>About this piece</summary>
             <div class="body">
                 <h2>What you are looking at</h2>
-                <p>A sphere covered in thousands of small gold discs. Two waves run over it, and each disc rides the surface: it rises on a crest, sinks in a trough, and leans with the slope between them.</p>
-                <p>A disc flashes when its lean sends the reflection of a lamp toward you. Sunlight glitters on water for the same reason, and the glitter here marks the same thing: the places where the surface has exactly the right slope.</p>
+                <p>Three thousand points start on a sphere. A wave pushes some of them outward and pulls others in, past the center when it is strong. A line is drawn between two neighboring points whenever the wave has moved one out and the other in.</p>
+                <p>The neighbors are taken along a sunflower spiral, where consecutive points sit far apart on the sphere. So each line crosses the ball, and together they make the burst of rays.</p>
 
-                <h2>The waves</h2>
-                <p>Each wave is a spherical harmonic, one of the natural vibrations of a sphere. A bell rings in patterns like these, and so does the Sun, where they are measured by helioseismology.</p>
-                <p>A harmonic is named by two whole numbers. The degree <var>l</var> counts its nodal lines, the curves where the surface stays still. The order <var>m</var> says how many of those lines run from pole to pole, and the rest are circles of latitude.</p>
-                <p>The picture adds two harmonics. Each travels around the axis at its own rate, so the two fall in and out of step and the pattern keeps changing.</p>
-
-                <h2>The sunflower</h2>
-                <p>The discs are set the way a sunflower sets its seeds. Going from one pole to the other, each disc is turned from the one before by the golden angle, about 137.5°. That angle spreads them evenly over the whole sphere, and the spirals you can pick out are the ones in a sunflower head.</p>
+                <h2>The wave</h2>
+                <p>The wave is a mixture of two spherical harmonics, the natural vibrations of a sphere. A bell rings in patterns like these, and so does the Sun, where they are measured by helioseismology. Both harmonics here share a degree <var>l</var> and differ in their order <var>m</var>, the number of ripples around the axis.</p>
+                <p>The mixture swings from all of one harmonic to all of the other and back. A point’s distance from the center follows the size of the wave there, and its direction, out or in, follows the sign of the wave’s real part. When the sign flips, the point jumps through the center and its rays jump with it.</p>
 
                 <h2>The math</h2>
-                <p>A spherical harmonic is a wave in longitude times a profile in latitude:</p>
-                <span class="eq"><var>Y</var><sub><var>l</var></sub><sup><var>m</var></sup>(<var>θ</var>, <var>φ</var>) = <var>N</var><sub><var>lm</var></sub> <var>P</var><sub><var>l</var></sub><sup><var>m</var></sup>(cos <var>θ</var>) e<sup>i<var>mφ</var></sup></span>
-                <p>The surface is a sphere whose radius follows the sum of two of them, each turning at its own rate <var>Ω</var>:</p>
-                <span class="eq"><var>r</var> = 1 + <var>A</var> Re[cos <var>χ</var> <var>Y</var>₁(<var>θ</var>, <var>φ</var> − <var>Ω</var>₁<var>t</var>) + sin <var>χ</var> <var>Y</var>₂(<var>θ</var>, <var>φ</var> − <var>Ω</var>₂<var>t</var>)]</span>
-                <p>Each disc faces along the normal of that surface,</p>
-                <span class="eq"><var>n</var> ∝ <var>r</var> r̂ − ∂<sub><var>θ</var></sub><var>r</var> θ̂ − (1 / sin <var>θ</var>) ∂<sub><var>φ</var></sub><var>r</var> φ̂</span>
-                <p>and disc number <var>k</var> of <var>N</var> sits at</p>
-                <span class="eq">cos <var>θ</var><sub><var>k</var></sub> = 1 − (2<var>k</var> + 1) / <var>N</var>,  <var>φ</var><sub><var>k</var></sub> = <var>k</var> π (3 − √5)</span>
+                <p>The points sit on a sunflower lattice. Point <var>k</var> of <var>N</var> is at</p>
+                <span class="eq">cos <var>θ</var><sub><var>k</var></sub> = 1 − (2<var>k</var> + 1) / <var>N</var>,  <var>φ</var><sub><var>k</var></sub> = 2π (<var>k</var> + ½) / <var>φ</var>²</span>
+                <p>with <var>φ</var> the golden ratio. The wave is</p>
+                <span class="eq"><var>ψ</var> = sin <var>t</var> · <var>Y</var><sub><var>l</var></sub><sup><var>m</var>₁</sup> + |cos <var>t</var>| · <var>Y</var><sub><var>l</var></sub><sup><var>m</var>₂</sup></span>
+                <p>and each point moves to the radius</p>
+                <span class="eq"><var>r</var> = 1 + <var>A</var> |<var>ψ</var>| sign(Re <var>ψ</var>)</span>
+                <p>A line joins points <var>k</var> and <var>k</var> + <var>d</var>, for <var>d</var> from 1 to 25, when one has <var>r</var> &gt; 1 and the other <var>r</var> &lt; 1.</p>
+                <p class="small">The harmonics are drawn taller than the textbook ones, by the factor (2<var>m</var>)!!/(2<var>m</var> − 1)!!. The piece began that way and its long rays depend on it.</p>
 
                 <h2>Controls</h2>
                 <ul>
-                    <li>Drag to turn the sphere; scroll or pinch to zoom. The space bar starts and stops the motion.</li>
-                    <li><b>First wave</b> and <b>second wave</b> set the degree and order of each harmonic. A negative order travels the other way.</li>
-                    <li><b>Mix</b> is the share of the second wave, and <b>height</b> is how far the waves lift the surface.</li>
-                    <li><b>Drift</b> is how fast each wave travels around the axis. <b>Sway</b> lets the mix rock back and forth.</li>
-                    <li>Under <b>Look</b>, <b>rounding</b> domes each disc so it holds a small highlight, and <b>finish</b> runs from mirror to satin.</li>
+                    <li>Drag to turn; scroll or pinch to zoom. The space bar starts and stops the motion.</li>
+                    <li><b>Degree</b> and the two <b>orders</b> choose the harmonics. <b>Height</b> is how far the wave moves the points.</li>
+                    <li><b>Trade</b> is how fast the two harmonics swap, and <b>spin</b> is how fast the figure turns.</li>
+                    <li>Under <b>Four dimensions</b>, <b>turn</b> rotates the figure through a fourth dimension, which flattens and opens it, and <b>lens</b> bends that view.</li>
                 </ul>
                 <p class="small">Drawn with three.js.</p>
             </div>
@@ -95,34 +90,18 @@
         import { Heliophase, DEFAULTS } from './assets/js/heliophase.js';
         import { announcer, readAddress, addressWriter, savePicture, copyAddress, Film, prefersStill } from './assets/js/piece.js';
 
-        // Pairs of waves worth starting from.
-        const PRESETS = {
-            'Braid': { first: [18, 12], second: [18, 9], mix: 0.5, amp: 0.06 },
-            'Pillow': { first: [8, 4], second: [8, -4], mix: 0.5, amp: 0.08 },
-            'Lantern': { first: [10, 10], second: [10, -10], mix: 0.5, amp: 0.08 },
-            'Crown': { first: [12, 0], second: [12, 12], mix: 0.5, amp: 0.07 },
-            'Quilt': { first: [14, 7], second: [21, 14], mix: 0.4, amp: 0.06 },
-            'Hive': { first: [24, 1], second: [24, -1], mix: 0.5, amp: 0.05 },
-            'Swell': { first: [6, 3], second: [9, 6], mix: 0.45, amp: 0.09 },
-            'Glitter': { first: [30, 24], second: [30, 18], mix: 0.5, amp: 0.035 },
-        };
-
         const $ = (id) => document.getElementById(id);
         const say = announcer($('status'));
         const HINT = matchMedia('(max-width: 720px)').matches ? 'Drag to turn, pinch to zoom.' : 'Drag to turn, scroll to zoom. Press space to stop the motion.';
 
-        // ---- the address remembers the shape ----------------------------------
-        const KEYS = { first: 'a', second: 'b', mix: 'x', amp: 'h', sequins: 'n', dome: 'd', rough: 'r', tone: 't', loose: 'j', exposure: 'e', glow: 'g' };
+        // ---- the address remembers the settings -------------------------------
+        const KEYS = { degree: 'l', first: 'a', second: 'b', amp: 'h', points: 'n', reach: 'd', lens: 'k', width: 'w', exposure: 'e', glow: 'g', gain: 'i', keep: 'c' };
         const address = readAddress(KEYS, DEFAULTS);
         const writeAddress = addressWriter(KEYS, () => (piece.motion.playing ? [] : ['still']));
-        const fromAddress = Object.keys(address.found).length > 0;
 
         let piece;
         try {
-            piece = new Heliophase($('c'), {
-                params: { ...structuredClone(DEFAULTS), ...(fromAddress ? address.found : structuredClone(PRESETS.Braid)) },
-                onChange: (params) => writeAddress(params),
-            });
+            piece = new Heliophase($('c'), { params: { ...DEFAULTS, ...address.found }, onChange: (params) => writeAddress(params) });
         } catch (error) {
             say('This piece needs WebGL 2, which this browser did not provide.', 0);
             throw error;
@@ -133,64 +112,41 @@
 
         // ---- controls ------------------------------------------------------------
         const ui = {
-            preset: fromAddress ? '' : 'Braid',
-            l1: 0, m1: 0, l2: 0, m2: 0, mix: 0.5, amp: 0.05,
-            sequins: 16000, dome: 0.1, rough: 0.17, tone: 0.6, loose: 0.08, exposure: 1, glow: 0.8,
+            ...piece.params,
             frame: () => piece.frame(),
             save: () => { piece.still(); savePicture($('c'), 'heliophase.png').then(() => say('Saved heliophase.png.')); },
             film: () => toggleFilm(),
             link: async () => { writeAddress(piece.params); await writeAddress.settled(); copyAddress(say); },
         };
+        const push = () => {
+            piece.set({ degree: ui.degree, first: ui.first, second: ui.second, amp: ui.amp, points: ui.points, reach: ui.reach, lens: ui.lens, width: ui.width, exposure: ui.exposure, glow: ui.glow, gain: ui.gain, keep: ui.keep });
+        };
         const gui = new GUI({ title: 'Controls' });
         window.controls = gui;
-        gui.add(ui, 'preset', ['', ...Object.keys(PRESETS)]).name('start from')
-            .onChange((name) => { if (PRESETS[name]) { piece.set(structuredClone(PRESETS[name])); pull(); } });
 
-        const orders = {};
-        function waveFolder(title, key) {
-            const folder = gui.addFolder(title);
-            folder.add(ui, `l${key}`, 0, 40, 1).name('degree l').onChange(push);
-            orders[key] = folder.add(ui, `m${key}`, -40, 40, 1).name('order m').onChange(push);
-        }
-        waveFolder('First wave', 1);
-        waveFolder('Second wave', 2);
-        const blend = gui.addFolder('Blend');
-        blend.add(ui, 'mix', 0, 1, 0.01).name('mix').onChange(push);
-        blend.add(ui, 'amp', 0, 0.15, 0.001).name('height').onChange(push);
-
-        function pull() {
-            const p = piece.params;
-            [ui.l1, ui.m1] = p.first;
-            [ui.l2, ui.m2] = p.second;
-            Object.assign(ui, { mix: p.mix, amp: p.amp, sequins: p.sequins, dome: p.dome, rough: p.rough, tone: p.tone, loose: p.loose, exposure: p.exposure, glow: p.glow });
-            orders[1].min(-Math.max(1, ui.l1)).max(Math.max(1, ui.l1));
-            orders[2].min(-Math.max(1, ui.l2)).max(Math.max(1, ui.l2));
-            gui.controllersRecursive().forEach((controller) => controller.updateDisplay());
-        }
-        function push() {
-            ui.preset = '';
-            piece.set({
-                first: [ui.l1, ui.m1], second: [ui.l2, ui.m2], mix: ui.mix, amp: ui.amp,
-                sequins: ui.sequins, dome: ui.dome, rough: ui.rough, tone: ui.tone, loose: ui.loose, exposure: ui.exposure, glow: ui.glow,
-            });
-            pull();
-        }
+        const wave = gui.addFolder('Wave');
+        wave.add(ui, 'degree', 0, 30, 1).name('degree l').onChange(push);
+        wave.add(ui, 'first', 0, 30, 1).name('first order m').onChange(push);
+        wave.add(ui, 'second', 0, 30, 1).name('second order m').onChange(push);
+        wave.add(ui, 'amp', 0, 1, 0.01).name('height').onChange(push);
 
         const motion = gui.addFolder('Motion');
         const wake = () => { piece.invalidate(); writeAddress(piece.params); };
         const playControl = motion.add(piece.motion, 'playing').name('play').onChange(wake);
-        motion.add(piece.motion, 'drift1', -40, 40, 0.5).name('first drift, °/s').onChange(wake);
-        motion.add(piece.motion, 'drift2', -40, 40, 0.5).name('second drift, °/s').onChange(wake);
-        motion.add(piece.motion, 'sway', 0, 0.5, 0.01).name('sway').onChange(wake);
-        motion.add(piece.motion, 'orbit', -30, 30, 0.5).name('orbit, °/s').onChange(wake);
+        motion.add(piece.motion, 'trade', 0, 3, 0.01).name('trade').onChange(wake);
+        motion.add(piece.motion, 'spin', -3, 3, 0.01).name('spin').onChange(wake);
+
+        const fourth = gui.addFolder('Four dimensions').close();
+        fourth.add(piece.motion, 'turn', 0, 1, 0.001).name('turn').onChange(wake);
+        fourth.add(ui, 'lens', 0, 1.8, 0.01).name('lens').onChange(push);
 
         const look = gui.addFolder('Look').close();
-        look.add(ui, 'sequins', 2000, 60000, 500).name('sequins').onFinishChange(push);
-        look.add(ui, 'dome', 0, 1.2, 0.01).name('rounding').onChange(push);
-        look.add(ui, 'rough', 0.08, 0.7, 0.01).name('finish').onChange(push);
-        look.add(ui, 'tone', 0, 1, 0.01).name('crest and trough').onChange(push);
-        look.add(ui, 'loose', 0, 0.3, 0.005).name('unevenness').onChange(push);
-        look.add(ui, 'exposure', 0.3, 3, 0.01).name('exposure').onChange(push);
+        look.add(ui, 'points', 500, 6000, 100).name('points').onFinishChange(push);
+        look.add(ui, 'reach', 5, 40, 1).name('neighbors').onFinishChange(push);
+        look.add(ui, 'width', 0.4, 3, 0.05).name('line width').onChange(push);
+        look.add(ui, 'gain', 0.02, 0.6, 0.005).name('line light').onChange(push);
+        look.add(ui, 'keep', 0, 1, 0.01).name('hold the gold').onChange(push);
+        look.add(ui, 'exposure', 0.2, 3, 0.01).name('exposure').onChange(push);
         look.add(ui, 'glow', 0, 3, 0.01).name('halo').onChange(push);
 
         const keep = gui.addFolder('Save and share').close();
@@ -198,9 +154,8 @@
         keep.add(ui, 'save').name('Save a picture');
         const filmControl = keep.add(ui, 'film').name('Record a film');
         if (!Film.possible) filmControl.disable();
-        keep.add(ui, 'link').name('Copy a link to this shape');
+        keep.add(ui, 'link').name('Copy a link to these settings');
         if (matchMedia('(max-width: 720px)').matches) gui.close();
-        pull();
 
         const film = new Film($('c'));
         async function toggleFilm() {
@@ -214,7 +169,7 @@
             }
         }
 
-        // Center the sphere in whatever the two panels leave free.
+        // Center the burst in whatever the two panels leave free.
         function fitStage() {
             const wide = innerWidth >= 1100;
             const notes = $('about-details').open ? $('about') : document.querySelector('#about .lede');

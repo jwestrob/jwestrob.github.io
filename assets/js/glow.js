@@ -60,6 +60,7 @@ uniform vec2 uTexel;
 uniform float uExposure;
 uniform float uGlow;
 uniform float uVignette;
+uniform float uKeepHue;
 uniform vec3 uHaloTint;
 in vec2 vUv;
 out vec4 outColor;
@@ -69,7 +70,10 @@ void main() {
   vec3 color = texture(uScene, vUv).rgb + uGlow * uHaloTint * tent(uHalo, vUv, uTexel);
   vec2 away = vUv - 0.5;
   color *= uExposure * (1.0 - uVignette * dot(away, away));
-  color = 1.0 - exp(-color);                      // bright overlaps burn toward white, as on film
+  // Bright overlaps burn toward white, as on film. Keeping the hue instead holds a color at full strength.
+  float peak = max(color.r, max(color.g, color.b));
+  vec3 kept = color * ((1.0 - exp(-peak)) / max(peak, 1e-5));
+  color = mix(1.0 - exp(-color), kept, uKeepHue);
   color = pow(color, vec3(1.0 / 2.2));
   color += (grain(gl_FragCoord.xy) - 0.5) / 255.0; // breaks up banding in the dark gradients
   outColor = vec4(color, 1.0);
@@ -111,7 +115,7 @@ export class Glow {
     });
     this.expose = pass(EXPOSE, {
       uScene: { value: null }, uHalo: { value: null }, uTexel: { value: new THREE.Vector2() },
-      uExposure: { value: 1 }, uGlow: { value: 0.5 }, uVignette: { value: 0.5 },
+      uExposure: { value: 1 }, uGlow: { value: 0.5 }, uVignette: { value: 0.5 }, uKeepHue: { value: 0 },
       uHaloTint: { value: new THREE.Vector3(1, 1, 1) },
     });
 
@@ -147,7 +151,7 @@ export class Glow {
   }
 
   /** Finish the picture held in `this.scene` and put it on screen (or into `target`). */
-  render({ exposure = 1, glow = 0.5, vignette = 0.5, tint = null, target = null } = {}) {
+  render({ exposure = 1, glow = 0.5, vignette = 0.5, tint = null, keepHue = 0, target = null } = {}) {
     let source = this.scene;
     for (let i = 0; i < this.levels; i++) {
       this.shrink.uniforms.uTex.value = source.texture;
@@ -171,6 +175,7 @@ export class Glow {
     u.uExposure.value = exposure;
     u.uGlow.value = glow / this.levels;
     u.uVignette.value = vignette;
+    u.uKeepHue.value = keepHue;
     if (tint) u.uHaloTint.value.set(tint[0], tint[1], tint[2]);
     this.draw(this.expose, target);
     this.renderer.setRenderTarget(null);
