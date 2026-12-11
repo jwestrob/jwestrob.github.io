@@ -27,4 +27,4 @@ jobs:
           python3 -m json.tool data/structures/protein-fragment.json >/dev/null
           python3 -m py_compile scripts/update_scholar.py scripts/prepare_structure.py scripts/devserve.py
           node --check js/site.js
-          node --input-type=module --check < assets/js/julia.js
+          node --check assets/js/julia.js
