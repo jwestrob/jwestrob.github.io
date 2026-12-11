@@ -11,7 +11,6 @@ const TAU = Math.PI * 2;
 const RAD = Math.PI / 180;
 const MARGIN = 0.45; // how far the slice may slide before points run out
 const SOFT = 0.03; // points fade over this distance at the window's edge
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // Shared by points and bonds: is this lattice point inside the sliding window, and how deep in the cloud is it?
 const WINDOW_GLSL = /* glsl */ `
@@ -116,16 +115,18 @@ export class Quasicrystal {
   constructor(canvas, { params = {}, motion = {}, pattern = null, onChange = null, onView = null } = {}) {
     this.canvas = canvas;
     this.params = { ...DEFAULTS, ...params };
-    this.motion = { playing: true, orbit: 5, hold: 2.5, drift: 0, driftSpeed: 0.03, ...motion };
+    this.motion = { playing: true, speed: 9, hold: 2.5, drift: 0, driftSpeed: 0.03, ...motion };
     this.onChange = onChange;
     this.onView = onView;
     this.pattern = pattern;
     this.insets = [0, 0];
     this.clock = 0;
-    this.holding = 0;
-    this.held = false;
+    this.holding = this.motion.hold; // the page opens resting on a fivefold axis
+    this.leg = 0; // where the tour is in its round of fivefold, threefold, twofold
+    this.idle = 0;
+    this.grabbed = false;
     this.flight = null;
-    this.pin = null; // the axis the view is resting on, if any
+    this.pin = new THREE.Vector3(1.618034, 0, 1).normalize(); // the axis the view is resting on, if any
     this.fold = 0;
     this.dirty = true;
 
@@ -134,7 +135,6 @@ export class Quasicrystal {
     this.glow = new Glow(this.renderer, { levels: 5 });
 
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400);
-    // Open on a fivefold axis. It lies in a mirror plane, so the orbit passes through all three kinds of axis.
     this.camera.position.set(1.618034, 0, 1).setLength(100);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -142,7 +142,8 @@ export class Quasicrystal {
     this.controls.enablePan = false;
     this.controls.minZoom = 0.01;
     this.controls.maxZoom = 2;
-    this.controls.addEventListener('start', () => { this.flight = null; this.holding = 0; this.pin = null; });
+    this.controls.addEventListener('start', () => { this.flight = null; this.holding = 0; this.pin = null; this.grabbed = true; });
+    this.controls.addEventListener('end', () => { this.grabbed = false; this.idle = 4; });
 
     this.uniforms = {
       uNormal: { value: FACES.map((f) => new THREE.Vector3(...f.normal)) }, uHalf: { value: FACES.map((f) => f.half) },
@@ -285,44 +286,73 @@ export class Quasicrystal {
   /** Swing the view to the nearest axis of the given kind and rest there. */
   lookDown(fold) {
     const target = this.nearest(fold);
-    this.flight = { from: this.camera.position.clone().normalize(), to: new THREE.Vector3(...target.axis), t: 0 };
-    this.holding = 0;
+    this.fly(new THREE.Vector3(...target.axis), 1.4, false);
     this.motion.playing = false;
+  }
+
+  fly(to, seconds, touring) {
+    this.flight = { from: this.camera.position.clone().normalize(), to, t: 0, seconds: Math.max(0.3, seconds), touring };
+    this.holding = 0;
+    this.pin = null;
     this.dirty = true;
+  }
+
+  /**
+   * The next stop on the tour: an axis of the next kind, a fair swing away. The way
+   * there crosses ordinary directions, so the points scatter before they gather again.
+   */
+  nextStop() {
+    const from = this.camera.position.clone().normalize();
+    this.leg = (this.leg + 1) % 3;
+    const fold = [5, 3, 2][this.leg];
+    const open = [], mirrored = [];
+    for (const line of AXES) {
+      if (line.fold !== fold) continue;
+      for (const sign of [1, -1]) {
+        const to = new THREE.Vector3(...line.axis).multiplyScalar(sign);
+        const angle = from.angleTo(to) / RAD;
+        if (angle < 35 || angle > 115 || Math.abs(to.y) > 0.85) continue;
+        let steep = 0; // looking straight up or down would spin the view, so stay clear of it on the way
+        for (let t = 0.1; t < 1; t += 0.1) steep = Math.max(steep, Math.abs(from.clone().lerp(to, t).normalize().y));
+        if (steep > 0.9) continue;
+        // A path inside a mirror plane keeps whole sheets of points edge-on. Prefer the paths that leave them.
+        const across = new THREE.Vector3().crossVectors(from, to).normalize();
+        const inMirror = AXES.some((a) => a.fold === 2 && Math.abs(across.x * a.axis[0] + across.y * a.axis[1] + across.z * a.axis[2]) > 0.995);
+        (inMirror ? mirrored : open).push({ to, angle });
+      }
+    }
+    const options = open.length ? open : mirrored;
+    return options.length ? options[Math.floor(Math.random() * options.length)] : null;
   }
 
   advance(dt) {
     const m = this.motion, distance = this.camera.position.length();
+    if (m.playing) {
+      this.clock += dt;
+      if (m.drift > 0) this.dirty = true;
+    }
     if (this.flight) {
       const f = this.flight;
-      f.t = Math.min(1, f.t + dt / 1.4);
+      f.t = Math.min(1, f.t + dt / f.seconds);
       const angle = f.from.angleTo(f.to), s = f.t * f.t * (3 - 2 * f.t);
       const k = Math.sin(angle) || 1;
       const a = angle < 1e-4 ? 1 - s : Math.sin((1 - s) * angle) / k, b = angle < 1e-4 ? s : Math.sin(s * angle) / k;
       this.camera.position.copy(f.from).multiplyScalar(a).addScaledVector(f.to, b).setLength(distance);
-      if (f.t >= 1) { this.pin = f.to.clone(); this.flight = null; }
+      if (f.t >= 1) {
+        this.pin = f.to.clone(); // rest exactly on the axis
+        if (f.touring) this.holding = Math.max(0.01, m.hold);
+        this.flight = null;
+      }
       this.dirty = true;
       return;
     }
-    if (!m.playing) return;
-    this.clock += dt;
-    const view = this.nearest();
-    if (this.holding > 0) {
-      this.holding -= dt;
-      if (this.holding <= 0) this.pin = null;
-    } else {
-      this.pin = null;
-      // Arriving on an axis, rest there a moment; near one, slow down so the pattern can gather.
-      if (view.angle < 0.2 && !this.held && m.hold > 0) {
-        this.pin = new THREE.Vector3(...view.axis);
-        this.holding = m.hold;
-        this.held = true;
-      } else {
-        if (view.angle > 2) this.held = false;
-        this.controls.autoRotateSpeed = (m.orbit / 6) * (0.1 + 0.9 * smooth(0.3, 9, view.angle));
-      }
+    if (!m.playing || this.grabbed) return;
+    if (this.idle > 0) { this.idle -= dt; return; } // a moment of quiet after the visitor lets go
+    if (this.holding > 0) { this.holding -= dt; return; }
+    if (m.speed > 0) {
+      const stop = this.nextStop();
+      if (stop) this.fly(stop.to, stop.angle / m.speed, true);
     }
-    this.dirty = true;
   }
 
   loop(now) {
@@ -331,10 +361,9 @@ export class Quasicrystal {
     this.last = now;
     if (document.hidden) return;
     this.advance(dt);
-    this.controls.autoRotate = this.motion.playing && !this.flight && this.holding <= 0 && this.motion.orbit !== 0;
     const moved = this.controls.update(dt);
     if (this.pin) {
-      // The controls ease to a stop, which would carry the view a little past the axis.
+      // The controls ease to a stop, which would carry the view a little off the axis.
       this.camera.position.copy(this.pin).setLength(this.camera.position.length());
       this.camera.lookAt(0, 0, 0);
       this.camera.updateMatrixWorld();

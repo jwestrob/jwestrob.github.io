@@ -58,7 +58,7 @@
                 <p>The circles follow a pattern called the Hopf fibration: each one belongs to a single point of an ordinary sphere. The small globe in the corner is that sphere, and each dot on it is one circle in the large picture. Point at the globe to light the circle under the cursor. Drag the globe to turn it.</p>
 
                 <h2>Spin</h2>
-                <p>The spin of a quantum particle is described by a wave, and the 3-sphere is where that wave lives. At each point the wave has a size and a phase. Here the size sets how brightly a circle glows. The phase sets the color, which runs from gold to blue and back once for each cycle of the wave.</p>
+                <p>Each point of a 3-sphere stands for one way of turning an object in space, and every turn appears twice. A quantum spin can be written as a wave over those turns, Wigner’s <var>D</var>-function. At each point the wave has a size and a phase. Here the size sets how brightly a circle glows. The phase sets the color, which runs from gold to blue and back once for each cycle of the wave.</p>
                 <p>Each wave is named by three numbers. The spin <var>j</var> sets how finely it is rippled. The number <var>m</var> counts the turns of its phase around the globe’s axis. The number <var>n</var> sets the turns along each circle, where the phase goes around 2<var>n</var> times.</p>
 
                 <h2>Coupling</h2>
@@ -72,7 +72,7 @@
                 <h2>The math</h2>
                 <p>A point of the 3-sphere is a pair of complex numbers with</p>
                 <span class="eq">|<var>a</var>|² + |<var>b</var>|² = 1,  <var>a</var> = cos(<var>β</var>/2) e<sup>i<var>ξ</var>₁</sup>,  <var>b</var> = sin(<var>β</var>/2) e<sup>i<var>ξ</var>₂</sup></span>
-                <p>A circle of the fibration is the set e<sup>i<var>θ</var></sup>(<var>a</var>, <var>b</var>). Its point on the globe has latitude angle <var>β</var> and longitude <var>ξ</var>₁ − <var>ξ</var>₂. A spin wave is Wigner’s function</p>
+                <p>A circle of the fibration is the set e<sup>i<var>θ</var></sup>(<var>a</var>, <var>b</var>). Its point on the globe has latitude angle <var>β</var> and longitude <var>ξ</var>₁ − <var>ξ</var>₂. In these coordinates the wave is</p>
                 <span class="eq"><var>D</var><sup><var>j</var></sup><sub><var>mn</var></sub> = <var>d</var><sup><var>j</var></sup><sub><var>mn</var></sub>(<var>β</var>) e<sup>i(<var>m</var>+<var>n</var>)<var>ξ</var>₁</sup> e<sup>i(<var>n</var>−<var>m</var>)<var>ξ</var>₂</sup></span>
                 <p>and the product of two of them is the Clebsch–Gordan series</p>
                 <span class="eq"><var>D</var><sup><var>j</var>₁</sup><sub><var>m</var>₁<var>n</var>₁</sub> <var>D</var><sup><var>j</var>₂</sup><sub><var>m</var>₂<var>n</var>₂</sub> = Σ<sub><var>J</var></sub> ⟨<var>j</var>₁<var>m</var>₁ <var>j</var>₂<var>m</var>₂|<var>J</var><var>M</var>⟩ ⟨<var>j</var>₁<var>n</var>₁ <var>j</var>₂<var>n</var>₂|<var>J</var><var>N</var>⟩ <var>D</var><sup><var>J</var></sup><sub><var>MN</var></sub></span>
@@ -214,7 +214,7 @@
         motion.add(piece.motion, 'tumble', -20, 20, 0.1).name('tumble, °/s').onChange(wake);
         motion.add(piece.motion, 'turn', -20, 20, 0.1).name('turn, °/s').onChange(wake);
         motion.add(piece.motion, 'flow', -0.5, 0.5, 0.005).name('flow, cycles/s').onChange(wake);
-        motion.add(piece.motion, 'couple', 0, 0.1, 0.001).name('coupling').onChange(wake);
+        motion.add(piece.motion, 'couple', 0, 0.1, 0.001).name('coupling, cycles/s').onChange(wake);
         motion.add(piece.motion, 'orbit', -20, 20, 0.1).name('orbit, °/s').onChange(wake);
 
         const look = gui.addFolder('Look').close();

@@ -55,7 +55,7 @@
             <div class="body">
                 <h2>What you are looking at</h2>
                 <p>Each point is a site where an atom could sit in an icosahedral quasicrystal. The arrangement is ordered: every local cluster you find appears again and again throughout. Yet the whole never repeats, and no shift moves the pattern onto itself.</p>
-                <p>From most directions the ball looks like a swarm. Along a few special directions the points fall into columns and the swarm gathers into a pattern. There are six directions with tenfold patterns, ten with sixfold, and fifteen with twofold. These are the axes of an icosahedron, and the picture rests a moment at each one it passes.</p>
+                <p>From most directions the ball looks like a swarm. Along a few special directions the points fall into columns and the swarm gathers into a pattern. There are six directions with tenfold patterns, ten with sixfold, and fifteen with twofold. These are the axes of an icosahedron. The picture tours them, resting a moment at each.</p>
 
                 <h2>How it is made</h2>
                 <p>Start with the points that have whole-number coordinates in six dimensions, a cubic lattice. Cut through it with a three-dimensional slice, tilted so that the six coordinate axes land on the six fivefold axes of an icosahedron. Keep each lattice point that lies close enough to the slice, and drop it straight onto the slice.</p>
@@ -113,6 +113,7 @@
         const writeAddress = addressWriter(KEYS, () => (piece.motion.playing ? [] : ['still']));
 
         let aligned = false;
+        let hinted = false;
         let piece;
         try {
             piece = new Quasicrystal($('c'), {
@@ -122,6 +123,7 @@
                 onView: (fold, name) => {
                     aligned = !!fold;
                     if (fold) say(`Looking down a <b>${name}</b> axis.`, 0);
+                    else if (!hinted) { hinted = true; say(HINT, 9); } // the page opens on an axis, so the hint waits for the first turn away
                     else say('', 1);
                 },
             });
@@ -185,7 +187,7 @@
 
         const motion = gui.addFolder('Motion').close();
         const playControl = motion.add(piece.motion, 'playing').name('play').onChange(wake);
-        motion.add(piece.motion, 'orbit', -20, 20, 0.5).name('orbit, °/s').onChange(wake);
+        motion.add(piece.motion, 'speed', 0, 30, 0.5).name('speed, °/s').onChange(wake);
         motion.add(piece.motion, 'hold', 0, 8, 0.1).name('rest at an axis, s').onChange(wake);
 
         const finish = gui.addFolder('Look').close();
@@ -234,7 +236,6 @@
             if (!aligned) say(piece.motion.playing ? 'Moving.' : 'At rest.', 3);
         });
 
-        if (!aligned) say(HINT, 9);
     </script>
 </body>
 

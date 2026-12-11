@@ -91,6 +91,12 @@ export class Glow {
   constructor(renderer, { levels = 5, samples = 0, depth = false } = {}) {
     this.renderer = renderer;
     this.levels = levels;
+    if (samples > 0) {
+      // Ask what the device can multisample in this format, and settle for less if it must.
+      const gl = renderer.getContext();
+      const offered = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES);
+      samples = offered && offered.length ? Math.min(samples, Math.max(...offered)) : 0;
+    }
     const target = (extra = {}) => new THREE.WebGLRenderTarget(2, 2, {
       type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false,
       minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...extra,
