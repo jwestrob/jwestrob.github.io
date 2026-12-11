@@ -136,14 +136,20 @@ export class Quasicrystal {
 
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400);
     this.camera.position.set(1.618034, 0, 1).setLength(100);
+    this.fit = 1; // the zoom at which the whole ball fills the view
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
-    this.controls.enablePan = false;
-    this.controls.minZoom = 0.01;
-    this.controls.maxZoom = 2;
-    this.controls.addEventListener('start', () => { this.flight = null; this.holding = 0; this.pin = null; this.grabbed = true; });
-    this.controls.addEventListener('end', () => { this.grabbed = false; this.idle = 4; });
+    this.controls.zoomToCursor = true; // zooming keeps the point under the cursor where it is
+    this.controls.zoomSpeed = 1.3;
+    // The controls move the view from inside their own event handlers, so ask for a redraw whenever they do.
+    this.controls.addEventListener('change', () => { this.dirty = true; });
+    // Taking hold of the picture stops the tour. Zooming stops it too, and keeps the view on its axis.
+    canvas.addEventListener('pointerdown', () => { this.flight = null; this.holding = 0; this.pin = null; this.grabbed = true; });
+    const release = () => { if (this.grabbed) { this.grabbed = false; this.idle = 4; } };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+    canvas.addEventListener('wheel', () => { this.flight = null; this.idle = Math.max(this.idle, 1.5); }, { passive: true });
 
     this.uniforms = {
       uNormal: { value: FACES.map((f) => new THREE.Vector3(...f.normal)) }, uHalf: { value: FACES.map((f) => f.half) },
@@ -261,18 +267,33 @@ export class Quasicrystal {
     this.dirty = true;
   }
 
-  /** Set the zoom so the ball fills the free area. */
+  /** Center the ball and set the zoom so it fills the free area. */
   frame() {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     const free = Math.max(120, w - this.insets[0] - this.insets[1]);
-    this.camera.zoom = Math.min(1, free / h) / (this.builtRadius * 1.07);
+    this.fit = Math.min(1, free / h) / (this.builtRadius * 1.07);
+    this.camera.position.copy(this.eye()).setLength(100);
+    this.controls.target.set(0, 0, 0);
+    this.controls.minZoom = this.fit * 0.5;
+    this.controls.maxZoom = this.fit * 40;
+    this.camera.zoom = this.fit;
     this.camera.updateProjectionMatrix();
     this.dirty = true;
   }
 
+  /** The unit vector from the point the view turns about to the eye. */
+  eye() {
+    return this.camera.position.clone().sub(this.controls.target).normalize();
+  }
+
+  /** Has the visitor zoomed in past the whole-ball view? The tour waits while they have. */
+  get close() {
+    return this.camera.zoom > this.fit * 1.2;
+  }
+
   /** The axis of symmetry nearest the line of sight, and the angle to it in degrees. */
   nearest(fold = 0) {
-    const eye = this.camera.position.clone().normalize();
+    const eye = this.eye();
     let best = null, most = -1;
     for (const line of AXES) {
       if (fold && line.fold !== fold) continue;
@@ -291,7 +312,7 @@ export class Quasicrystal {
   }
 
   fly(to, seconds, touring) {
-    this.flight = { from: this.camera.position.clone().normalize(), to, t: 0, seconds: Math.max(0.3, seconds), touring };
+    this.flight = { from: this.eye(), to, t: 0, seconds: Math.max(0.3, seconds), touring };
     this.holding = 0;
     this.pin = null;
     this.dirty = true;
@@ -302,7 +323,7 @@ export class Quasicrystal {
    * there crosses ordinary directions, so the points scatter before they gather again.
    */
   nextStop() {
-    const from = this.camera.position.clone().normalize();
+    const from = this.eye();
     this.leg = (this.leg + 1) % 3;
     const fold = [5, 3, 2][this.leg];
     const open = [], mirrored = [];
@@ -326,7 +347,7 @@ export class Quasicrystal {
   }
 
   advance(dt) {
-    const m = this.motion, distance = this.camera.position.length();
+    const m = this.motion, target = this.controls.target, distance = this.camera.position.distanceTo(target);
     if (m.playing) {
       this.clock += dt;
       if (m.drift > 0) this.dirty = true;
@@ -337,7 +358,7 @@ export class Quasicrystal {
       const angle = f.from.angleTo(f.to), s = f.t * f.t * (3 - 2 * f.t);
       const k = Math.sin(angle) || 1;
       const a = angle < 1e-4 ? 1 - s : Math.sin((1 - s) * angle) / k, b = angle < 1e-4 ? s : Math.sin(s * angle) / k;
-      this.camera.position.copy(f.from).multiplyScalar(a).addScaledVector(f.to, b).setLength(distance);
+      this.camera.position.copy(f.from).multiplyScalar(a).addScaledVector(f.to, b).setLength(distance).add(target);
       if (f.t >= 1) {
         this.pin = f.to.clone(); // rest exactly on the axis
         if (f.touring) this.holding = Math.max(0.01, m.hold);
@@ -346,8 +367,19 @@ export class Quasicrystal {
       this.dirty = true;
       return;
     }
-    if (!m.playing || this.grabbed) return;
+    if (this.grabbed) return;
     if (this.idle > 0) { this.idle -= dt; return; } // a moment of quiet after the visitor lets go
+    if (this.close) return; // zoomed in, the view stays where the visitor put it
+    if (target.lengthSq() > 1e-8) {
+      // Back at the whole-ball view, ease the ball to the middle again.
+      const before = target.clone();
+      target.multiplyScalar(Math.exp(-dt * 5));
+      if (target.lengthSq() < 1e-8) target.set(0, 0, 0);
+      this.camera.position.add(target).sub(before);
+      this.dirty = true;
+      return;
+    }
+    if (!m.playing) return;
     if (this.holding > 0) { this.holding -= dt; return; }
     if (m.speed > 0) {
       const stop = this.nextStop();
@@ -364,8 +396,9 @@ export class Quasicrystal {
     const moved = this.controls.update(dt);
     if (this.pin) {
       // The controls ease to a stop, which would carry the view a little off the axis.
-      this.camera.position.copy(this.pin).setLength(this.camera.position.length());
-      this.camera.lookAt(0, 0, 0);
+      const target = this.controls.target;
+      this.camera.position.copy(this.pin).setLength(this.camera.position.distanceTo(target)).add(target);
+      this.camera.lookAt(target);
       this.camera.updateMatrixWorld();
     }
     if (!this.dirty && !moved) return;
@@ -381,9 +414,12 @@ export class Quasicrystal {
       0.61 * p.phason + d * 0.58 * Math.sin(1.31 * f + 1.1),
       0.7 * p.phason + d * 0.58 * Math.sin(0.77 * f + 2.3),
     );
-    u.uDepth.value = this.camera.position.length();
+    u.uDepth.value = this.camera.position.dot(this.eye()); // how far the ball's center is from the eye
     u.uSlab.value = p.slab / 2;
-    const pixels = (this.canvas.clientHeight * this.ratio * this.camera.zoom) / 2;
+    // Points grow a little slower than the picture, so a close view stays crisp.
+    const closer = this.camera.zoom / this.fit;
+    const pixels = ((this.canvas.clientHeight * this.ratio * this.fit) / 2) * closer ** 0.8;
+    this.controls.rotateSpeed = Math.min(1, Math.max(0.15, closer ** -0.7));
     const points = this.pointMaterial.uniforms;
     points.uPixels.value = pixels;
     points.uSize.value = 0.17 * p.size;

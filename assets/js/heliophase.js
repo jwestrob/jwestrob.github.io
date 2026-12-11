@@ -183,6 +183,8 @@ export class Heliophase {
     this.controls.enablePan = false;
     this.controls.minDistance = 1.6;
     this.controls.maxDistance = 20;
+    // The controls move the view from inside their own event handlers, so ask for a redraw whenever they do.
+    this.controls.addEventListener('change', () => { this.dirty = true; });
 
     this.uniforms = {
       uOrder: { value: new THREE.Vector2() }, uTurn: { value: new THREE.Vector2() }, uShare: { value: new THREE.Vector2(1, 0) },

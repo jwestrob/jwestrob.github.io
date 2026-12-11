@@ -364,6 +364,8 @@ export class Hyperspin {
     this.controls.enablePan = false;
     this.controls.minDistance = 1.5;
     this.controls.maxDistance = 40;
+    // The controls move the view from inside their own event handlers, so ask for a redraw whenever they do.
+    this.controls.addEventListener('change', () => { this.dirty = true; });
 
     this.field = new SpinField(maxThreads);
     this.build();
