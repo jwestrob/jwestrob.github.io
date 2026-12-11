@@ -345,6 +345,8 @@ canvas:focus-visible {
     left: var(--edge);
   }
 
+  .has-inset .lil-gui.root { --width: min(268px, calc(100vw - var(--inset-size) - 36px)) }
+
   .inset figcaption { display: none }
   .has-inset #status { max-width: calc(100vw - 24px) }
 }

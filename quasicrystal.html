@@ -1,62 +1,31 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8" />
-    <title>Quasicrystal Explorer — Jacob West‑Roberts</title>
+    <title>Quasicrystal — Jacob West‑Roberts</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0A0A0A" />
-    <link rel="icon" href="assets/poster/hero-poster.jpg">
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="An ordered arrangement of points that never repeats, cut from a lattice in six dimensions. Along certain directions it shows the fivefold symmetry ordinary crystals cannot have." />
+    <link rel="canonical" href="https://jwestrob.github.io/quasicrystal.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@400..700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/site.css" />
-    <style>
-        /* Specific styles for the art wrapper */
-        .art-wrapper {
-            position: fixed;
-            top: var(--header-h);
-            left: 0;
-            width: 100%;
-            height: calc(100% - var(--header-h));
-            z-index: 0;
-            /* Behind header but accessible */
-            box-sizing: border-box;
-            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
-            margin: 0;
-            /* Override site.css main margin */
-            padding: 0;
-            overflow: hidden;
-        }
-
-        #viz-container {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-        }
-
-        /* Ensure header sits on top */
-        .site-header {
-            z-index: 100;
-            background: rgba(10, 10, 10, 0.8);
-            /* Slightly more opaque for readability over art */
-            backdrop-filter: blur(12px);
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/piece.css" />
     <script type="importmap">
         {
             "imports": {
-                "three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js",
-                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
+                "three": "https://cdn.jsdelivr.net/npm/three@0.164.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.0/examples/jsm/",
+                "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.18.2/dist/lil-gui.esm.min.js"
             }
         }
     </script>
 </head>
 
-<body>
-    <header id="site-header" class="site-header" role="banner">
+<body class="has-inset">
+    <header id="site-header" class="site-header">
         <div class="header-inner">
             <a class="brand" href="/">Jacob West-Roberts</a>
             <nav class="nav" aria-label="Primary">
@@ -68,16 +37,198 @@
         </div>
     </header>
 
-    <main class="art-wrapper">
-        <div id="viz-container"></div>
-    </main>
+    <canvas id="c" role="img" aria-label="A ball of thousands of gold points that turns slowly; at certain angles the points line up into a star with tenfold symmetry"></canvas>
+
+    <aside id="about" aria-label="About this piece">
+        <p class="kicker">Quasicrystal</p>
+        <p class="lede">An ordered arrangement of points that never repeats, cut from a lattice in six dimensions. Along certain directions it shows the fivefold symmetry ordinary crystals cannot have.</p>
+
+        <details id="about-details">
+            <summary>About this piece</summary>
+            <div class="body">
+                <h2>What you are looking at</h2>
+                <p>Each point is a site where an atom could sit in an icosahedral quasicrystal. The arrangement is ordered: every local cluster you find appears again and again throughout. Yet the whole never repeats, and no shift moves the pattern onto itself.</p>
+                <p>From most directions the ball looks like a swarm. Along a few special directions the points fall into columns and the swarm gathers into a pattern. There are six directions with tenfold patterns, ten with sixfold, and fifteen with twofold. These are the axes of an icosahedron, and the picture rests a moment at each one it passes.</p>
+
+                <h2>How it is made</h2>
+                <p>Start with the points that have whole-number coordinates in six dimensions, a cubic lattice. Cut through it with a three-dimensional slice, tilted so that the six coordinate axes land on the six fivefold axes of an icosahedron. Keep each lattice point that lies close enough to the slice, and drop it straight onto the slice.</p>
+                <p>“Close enough” is measured in the three dimensions left over. A point is kept when its position there falls inside a window, a solid with thirty rhombic faces that is the shadow of the six-dimensional unit cube.</p>
+
+                <h2>Diffraction</h2>
+                <p>The small panel shows the diffraction pattern along your line of sight: what a beam of electrons sent through the quasicrystal in that direction would cast on a screen. Sharp spots mean long-range order.</p>
+                <p>In 1982 Dan Shechtman saw a tenfold pattern like this one from an alloy of aluminum and manganese. Crystals were known to allow only twofold, threefold, fourfold, and sixfold patterns, so it was taken for a mistake. It earned the Nobel Prize in Chemistry in 2011.</p>
+
+                <h2>Phasons</h2>
+                <p>The slice can slide sideways through the three hidden dimensions and stay parallel to itself. As it slides, points near the edge of the window fade out and others appear a short hop away. Physicists call this kind of rearrangement a phason.</p>
+                <p>With the slice exactly centered the ball has the full symmetry of the icosahedron, and some pairs of sites are tied: each gets half a point.</p>
+
+                <h2>The math</h2>
+                <p>A lattice point is six whole numbers <var>n</var>₁ … <var>n</var>₆. Its place along the slice and its place across it are</p>
+                <span class="eq"><var>x</var> = Σ <var>n</var><sub><var>i</var></sub> <var>e</var><sub><var>i</var></sub>,   <var>x</var>′ = Σ <var>n</var><sub><var>i</var></sub> <var>e</var>′<sub><var>i</var></sub></span>
+                <p>The six <var>e</var> point along the fivefold axes of an icosahedron,</p>
+                <span class="eq"><var>e</var> = (±1, <var>φ</var>, 0), (0, ±1, <var>φ</var>), (<var>φ</var>, 0, ±1) / √(2 + <var>φ</var>)</span>
+                <p>with <var>φ</var> the golden ratio. The <var>e</var>′ are the same vectors with <var>φ</var> replaced by −1/<var>φ</var>, rescaled to unit length. The point is kept when</p>
+                <span class="eq"><var>x</var>′ − <var>s</var> ∈ <var>W</var></span>
+                <p>where <var>W</var> is the window and <var>s</var> is how far the slice has slid. Neighbors one unit apart along an axis are joined by a bond, and the bonds are the edges of two shapes of rhombohedron that fill space.</p>
+                <p>Diffraction spots sit at <var>k</var> = π Σ <var>n</var><sub><var>i</var></sub> <var>e</var><sub><var>i</var></sub>. A spot is bright when its partner π Σ <var>n</var><sub><var>i</var></sub> <var>e</var>′<sub><var>i</var></sub> is short.</p>
+
+                <h2>Controls</h2>
+                <ul>
+                    <li>Drag to turn; scroll or pinch to zoom. The space bar starts and stops the motion.</li>
+                    <li><b>Look down an axis</b> swings the view to the nearest axis of that kind.</li>
+                    <li><b>Bonds</b> draws the edges between neighbors. <b>Slab</b> shows only a layer across the line of sight, which turns the tenfold view into a flat tiling.</li>
+                    <li><b>Slide</b> moves the slice by hand, and <b>drift</b> lets it wander.</li>
+                </ul>
+                <p class="small">Drawn with three.js.</p>
+            </div>
+        </details>
+    </aside>
+
+    <figure class="inset">
+        <canvas id="pattern" role="img" aria-label="Bright spots on black: the diffraction pattern along the current line of sight"></canvas>
+        <figcaption>Diffraction along this view.</figcaption>
+    </figure>
+
+    <div id="status" role="status"></div>
 
     <script type="module">
-        import { Quasicrystal } from './assets/js/Quasicrystal.js';
-        // Initialize with the container
-        new Quasicrystal(document.getElementById('viz-container'));
-    </script>
+        import GUI from 'lil-gui';
+        import { Quasicrystal, DEFAULTS } from './assets/js/quasicrystal.js';
+        import { announcer, readAddress, addressWriter, savePicture, copyAddress, Film, prefersStill } from './assets/js/piece.js';
 
+        const $ = (id) => document.getElementById(id);
+        const say = announcer($('status'));
+        const HINT = matchMedia('(max-width: 720px)').matches ? 'Drag to turn, pinch to zoom.' : 'Drag to turn, scroll to zoom. Watch for the moments when the points line up.';
+
+        // ---- the address remembers the settings -------------------------------
+        const KEYS = { radius: 'r', size: 'p', bonds: 'b', slab: 'l', phason: 's', exposure: 'e', glow: 'g' };
+        const address = readAddress(KEYS, DEFAULTS);
+        const writeAddress = addressWriter(KEYS, () => (piece.motion.playing ? [] : ['still']));
+
+        let aligned = false;
+        let piece;
+        try {
+            piece = new Quasicrystal($('c'), {
+                params: { ...DEFAULTS, ...address.found },
+                pattern: $('pattern'),
+                onChange: (params) => writeAddress(params),
+                onView: (fold, name) => {
+                    aligned = !!fold;
+                    if (fold) say(`Looking down a <b>${name}</b> axis.`, 0);
+                    else say('', 1);
+                },
+            });
+        } catch (error) {
+            say('This piece needs WebGL 2, which this browser did not provide.', 0);
+            throw error;
+        }
+        window.piece = piece; // for tinkering from the console
+        if (address.flags.has('still') || prefersStill()) piece.motion.playing = false;
+        if (address.flags.has('about')) $('about-details').open = true;
+
+        // ---- controls ------------------------------------------------------------
+        const ui = {
+            ...piece.params,
+            five: () => look(5), three: () => look(3), two: () => look(2),
+            frame: () => piece.frame(),
+            save: () => { piece.still(); savePicture($('c'), 'quasicrystal.png').then(() => say('Saved quasicrystal.png.')); },
+            film: () => toggleFilm(),
+            link: async () => { writeAddress(piece.params); await writeAddress.settled(); copyAddress(say); },
+        };
+        const push = () => piece.set({ radius: ui.radius, size: ui.size, bonds: ui.bonds, slab: ui.slab, phason: ui.phason, exposure: ui.exposure, glow: ui.glow });
+        const gui = new GUI({ title: 'Controls' });
+        window.controls = gui;
+
+        // Ways of showing it worth starting from.
+        const PRESETS = {
+            'Ball of points': { bonds: 0, slab: 0, phason: 0 },
+            'Tiling in a slab': { bonds: 0.6, slab: 1.2, phason: 0, fold: 5 },
+            'Ball with bonds': { bonds: 0.5, slab: 0, phason: 0 },
+        };
+        ui.preset = Object.keys(address.found).length ? '' : 'Ball of points';
+        gui.add(ui, 'preset', ['', ...Object.keys(PRESETS)]).name('start from').onChange((name) => {
+            if (!PRESETS[name]) return;
+            const { fold, ...patch } = PRESETS[name];
+            Object.assign(ui, patch);
+            push();
+            if (fold) look(fold);
+            gui.controllersRecursive().forEach((controller) => controller.updateDisplay());
+        });
+
+        const axes = gui.addFolder('Look down an axis');
+        axes.add(ui, 'five').name('Fivefold');
+        axes.add(ui, 'three').name('Threefold');
+        axes.add(ui, 'two').name('Twofold');
+        function look(fold) {
+            piece.lookDown(fold);
+            playControl.updateDisplay();
+            writeAddress(piece.params);
+        }
+
+        const shape = gui.addFolder('Shape');
+        shape.add(ui, 'radius', 5, 18, 1).name('radius').onFinishChange(() => { push(); say(`${piece.count.toLocaleString('en-US')} points.`); });
+        shape.add(ui, 'size', 0.4, 3, 0.01).name('point size').onChange(push);
+        shape.add(ui, 'bonds', 0, 1, 0.01).name('bonds').onChange(push);
+        const slabControl = shape.add(ui, 'slab', 0, 12, 0.1).name('slab, 0 for all').onChange(push);
+
+        const slide = gui.addFolder('Phasons');
+        slide.add(ui, 'phason', 0, 0.25, 0.001).name('slide').onChange(push);
+        const wake = () => { piece.invalidate(); writeAddress(piece.params); };
+        slide.add(piece.motion, 'drift', 0, 0.2, 0.001).name('drift').onChange(wake);
+
+        const motion = gui.addFolder('Motion').close();
+        const playControl = motion.add(piece.motion, 'playing').name('play').onChange(wake);
+        motion.add(piece.motion, 'orbit', -20, 20, 0.5).name('orbit, °/s').onChange(wake);
+        motion.add(piece.motion, 'hold', 0, 8, 0.1).name('rest at an axis, s').onChange(wake);
+
+        const finish = gui.addFolder('Look').close();
+        finish.add(ui, 'exposure', 0.3, 3, 0.01).name('exposure').onChange(push);
+        finish.add(ui, 'glow', 0, 3, 0.01).name('halo').onChange(push);
+
+        const keep = gui.addFolder('Save and share').close();
+        keep.add(ui, 'frame').name('Fit to view');
+        keep.add(ui, 'save').name('Save a picture');
+        const filmControl = keep.add(ui, 'film').name('Record a film');
+        if (!Film.possible) filmControl.disable();
+        keep.add(ui, 'link').name('Copy a link to these settings');
+        if (matchMedia('(max-width: 720px)').matches) gui.close();
+
+        const film = new Film($('c'));
+        async function toggleFilm() {
+            if (!film.rolling) {
+                film.start();
+                filmControl.name('Stop and save the film');
+                say('Recording. Press the button again to stop and save.', 0);
+            } else {
+                filmControl.name('Record a film');
+                say(`Saved ${await film.stop('quasicrystal')}.`);
+            }
+        }
+
+        // Center the ball in whatever the two panels leave free.
+        function fitStage() {
+            const wide = innerWidth >= 1100;
+            const notes = $('about-details').open ? $('about') : document.querySelector('#about .lede');
+            const left = wide ? notes.getBoundingClientRect().right + 16 : 0;
+            const right = wide ? innerWidth - gui.domElement.getBoundingClientRect().left + 10 : 0;
+            piece.setInsets(left, right);
+            piece.frame();
+        }
+        addEventListener('resize', fitStage);
+        $('about-details').addEventListener('toggle', fitStage);
+        fitStage();
+
+        addEventListener('keydown', (event) => {
+            if (event.code !== 'Space' || event.target.closest('textarea, input, select, button, summary')) return;
+            event.preventDefault();
+            piece.motion.playing = !piece.motion.playing;
+            playControl.updateDisplay();
+            wake();
+            if (!aligned) say(piece.motion.playing ? 'Moving.' : 'At rest.', 3);
+        });
+
+        if (!aligned) say(HINT, 9);
+    </script>
 </body>
 
 </html>
