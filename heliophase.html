@@ -6,10 +6,10 @@
     <title>Heliophase — Jacob West‑Roberts</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="A sphere of points pushed in and out by two spherical harmonics, with lines between the points the wave pulls apart. The rays grow and fall back as the harmonics trade places." />
+    <meta name="description" content="A sphere of points pushed in and out by two spherical harmonics, with lines between the points the wave pulls apart. The rays grow and fall back as the harmonics trade places, and the star rings when you strike it." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Heliophase — Jacob West-Roberts" />
-    <meta property="og:description" content="A sphere of points pushed in and out by two spherical harmonics, with lines between the points the wave pulls apart. The rays grow and fall back as the harmonics trade places." />
+    <meta property="og:description" content="A sphere of points pushed in and out by two spherical harmonics, with lines between the points the wave pulls apart. The rays grow and fall back as the harmonics trade places, and the star rings when you strike it." />
     <meta property="og:image" content="https://jwestrob.github.io/assets/images/art/heliophase.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="900" />
@@ -48,7 +48,7 @@
 
     <aside id="about" aria-label="About this piece">
         <p class="kicker">Heliophase</p>
-        <p class="lede">A sphere of points pushed in and out by two spherical harmonics. Lines join the points the wave pulls apart, and the rays grow and fall back as the harmonics trade places.</p>
+        <p class="lede">A sphere of points pushed in and out by two spherical harmonics. Lines join the points the wave pulls apart, and the rays grow and fall back as the harmonics trade places. Click the star to strike it.</p>
 
         <details id="about-details">
             <summary>About this piece</summary>
@@ -58,25 +58,42 @@
                 <p>The neighbors are taken along a sunflower spiral, where consecutive points sit far apart on the sphere. So each line crosses the ball, and together they make the burst of rays.</p>
 
                 <h2>The wave</h2>
-                <p>The wave is a mixture of two spherical harmonics, the natural vibrations of a sphere. A bell rings in patterns like these, and so does the Sun, where they are measured by helioseismology. Both harmonics here share a degree <var>l</var> and differ in their order <var>m</var>, the number of ripples around the axis.</p>
+                <p>The wave is a mixture of two spherical harmonics, the natural vibrations of a sphere. A bell rings in patterns like these, and so does the Sun, where they are measured by helioseismology. Each harmonic has a degree <var>l</var> and an order <var>m</var>, the number of ripples around its axis.</p>
                 <p>The mixture swings from all of one harmonic to all of the other and back. A point’s distance from the center follows the size of the wave there, and its direction, out or in, follows the sign of the wave’s real part. When the sign flips, the point jumps through the center and its rays jump with it.</p>
+                <p>The second harmonic can <b>lean</b>: its axis tips away from the first, which breaks the figure’s symmetry, and it can swing slowly around.</p>
+
+                <h2>Striking the star</h2>
+                <p>Click or tap the star. The strike raises a bump, and a jet of rays shoots out of it. Then the bump does what a bump on a sphere does. It opens into a ring, the ring runs around the star and closes on the far side about three seconds later, and it comes back. Fine ripples die away first, so each pass is smoother than the last.</p>
+                <p><b>Rain</b> strikes the star at random. The Sun is kept ringing in much the same way, by the churning of its own surface. <b>Strike twelve places at once</b> hits the corners of an icosahedron. Each corner has another directly opposite, so the twelve rings gather again on the same twelve places.</p>
+                <p>With <b>sound</b> on, each strike is also heard. A sphere’s vibrations swing at rates in the ratios √2 : √6 : √12 and so on, which are not whole multiples of one another, so the tone is a gong’s and not a string’s. What you hear is the motion of the point nearest you. Strikes farther north on the star are pitched higher.</p>
+
+                <h2>The sunflower</h2>
+                <p>The points lie along a spiral, each one turned from the last by a fixed angle about the axis. At the golden angle, 137.5°, no two points ever line up, and they spread evenly over the sphere. Sunflower seeds are set this way.</p>
+                <p>At other angles the points fall into rows. At 144°, two fifths of a turn, they stand in five rows from pole to pole. Lines between the same two rows then lie side by side and merge into flat blades. Let the angle <b>creep</b> and the blades open, fold, and turn back into rays.</p>
+                <p>The fractions 2/5, 3/8, 5/13, 8/21 of a turn are made of Fibonacci numbers, and they step toward the golden angle. They give 5, 8, 13, 21 rows. The blades thin as the rows multiply, and at the golden angle they are the rays.</p>
 
                 <h2>The math</h2>
-                <p>The points sit on a sunflower lattice. Point <var>k</var> of <var>N</var> is at</p>
-                <span class="eq">cos <var>θ</var><sub><var>k</var></sub> = 1 − (2<var>k</var> + 1) / <var>N</var>,  <var>φ</var><sub><var>k</var></sub> = 2π (<var>k</var> + ½) / <var>φ</var>²</span>
-                <p>with <var>φ</var> the golden ratio. The wave is</p>
+                <p>Point <var>k</var> of <var>N</var> is at</p>
+                <span class="eq">cos <var>θ</var><sub><var>k</var></sub> = 1 − (2<var>k</var> + 1) / <var>N</var>,  <var>φ</var><sub><var>k</var></sub> = <var>α</var> (<var>k</var> + ½)</span>
+                <p>with <var>α</var> the angle between points. The wave is</p>
                 <span class="eq"><var>ψ</var> = sin <var>t</var> · <var>Y</var><sub><var>l</var></sub><sup><var>m</var>₁</sup> + |cos <var>t</var>| · <var>Y</var><sub><var>l</var></sub><sup><var>m</var>₂</sup></span>
                 <p>and each point moves to the radius</p>
-                <span class="eq"><var>r</var> = 1 + <var>A</var> |<var>ψ</var>| sign(Re <var>ψ</var>)</span>
-                <p>A line joins points <var>k</var> and <var>k</var> + <var>d</var>, for <var>d</var> from 1 to 25, when one has <var>r</var> &gt; 1 and the other <var>r</var> &lt; 1.</p>
+                <span class="eq"><var>r</var> = 1 + <var>A</var> |<var>ψ</var>| sign(Re <var>ψ</var>) + <var>u</var></span>
+                <p>where <var>u</var> is the sum of the ring waves. A strike at angle <var>γ</var> from a point adds</p>
+                <span class="eq"><var>u</var> = Σ<sub><var>l</var></sub> <var>a</var><sub><var>l</var></sub> <var>P</var><sub><var>l</var></sub>(cos <var>γ</var>) cos(√(<var>l</var>(<var>l</var> + 1)) <var>c</var><var>t</var>)</span>
+                <p>with <var>a</var><sub><var>l</var></sub> ∝ (2<var>l</var> + 1) exp(−<var>l</var>(<var>l</var> + 1) <var>σ</var>²/2) for a bump of width <var>σ</var>. A line joins points <var>k</var> and <var>k</var> + <var>d</var>, for <var>d</var> from the nearest neighbor to the farthest (1 to 25 at first), when one has <var>r</var> &gt; 1 and the other <var>r</var> &lt; 1.</p>
                 <p class="small">The harmonics are drawn taller than the textbook ones, by the factor (2<var>m</var>)!!/(2<var>m</var> − 1)!!. The piece began that way and its long rays depend on it.</p>
 
                 <h2>Controls</h2>
                 <ul>
-                    <li>Drag to turn; scroll or pinch to zoom. The space bar starts and stops the motion.</li>
+                    <li>Drag to turn; scroll or pinch to zoom. Click or tap the star to strike it. The space bar starts and stops the motion.</li>
+                    <li><b>Start from</b> picks a shape. Left alone, the piece moves on to the next shape by itself, until you change something.</li>
                     <li><b>Degree</b> and the two <b>orders</b> choose the harmonics. <b>Height</b> is how far the wave moves the points.</li>
+                    <li>Under <b>Sunflower</b>, the <b>angle between points</b> sets the spiral, and <b>rows of points</b> jumps to the angles that line the points up. The two <b>neighbor</b> sliders choose which points along the spiral are tied. Near neighbors only gives fewer, longer rays.</li>
+                    <li>Under <b>Strike</b>, <b>strength</b>, <b>width</b> and <b>ringing</b> shape each strike, and <b>rain</b> strikes for you.</li>
                     <li><b>Trade</b> is how fast the two harmonics swap, and <b>spin</b> is how fast the figure turns.</li>
                     <li>Under <b>Four dimensions</b>, <b>turn</b> rotates the figure through a fourth dimension, which flattens and opens it, and <b>lens</b> bends that view.</li>
+                    <li>Under <b>Look</b>, <b>glints</b> light the points at the ends of the rays, and <b>afterglow</b> lets light linger where a ray has been.</li>
                 </ul>
                 <p class="small">Drawn with three.js.</p>
             </div>
@@ -87,64 +104,232 @@
 
     <script type="module">
         import GUI from 'lil-gui';
-        import { Heliophase, DEFAULTS } from './assets/js/heliophase.js';
+        import { Heliophase, DEFAULTS, GOLDEN_ANGLE } from './assets/js/heliophase.js';
+        import { Chime } from './assets/js/chime.js';
         import { announcer, readAddress, addressWriter, savePicture, copyAddress, Film, prefersStill } from './assets/js/piece.js';
 
         const $ = (id) => document.getElementById(id);
         const say = announcer($('status'));
-        const HINT = matchMedia('(max-width: 720px)').matches ? 'Drag to turn, pinch to zoom.' : 'Drag to turn, scroll to zoom. Press space to stop the motion.';
+        const small = matchMedia('(max-width: 720px)').matches;
+        const HINT = small ? 'Drag to turn, pinch to zoom. Tap the star to strike it.' : 'Drag to turn, scroll to zoom. Click the star to strike it. Space stops the motion.';
+
+        // ---- shapes to start from --------------------------------------------------
+        // Each one lists only what differs from the first. `view` is how far back the eye sits.
+        const PRESETS = {
+            'Sunburst': {},
+            'Five rows': { angle: 144, view: 16 },
+            'Eight rows': { angle: 135, view: 16 },
+            'Thirteen rows': { angle: 138.4615, view: 15 },
+            'Twenty-one rows': { angle: 137.1429, view: 15 },
+            'Sparkler': { reach: 5, tips: 0.8 },
+            'Wire flower': { angle: 120.05, tips: 1.1 },
+            'Folded leaf': { angle: 144, degree: 4, first: 2, second: 3, view: 10.5 },
+            'Sunflower': { trails: 1.2 },
+            'Silk': { angle: 90.04, trails: 0.8, view: 16 },
+            'Unfolding': { angle: 144, drift: 0.04, view: 16 },
+            'Leaning': { tilt: 60, lean: 5 },
+            'Rain': { rain: 0.7 },
+        };
+        // The corners of an icosahedron. Each has another directly opposite, so when twelve strikes
+        // cross the star they gather again on the same twelve places.
+        const PHI = (1 + Math.sqrt(5)) / 2;
+        const TWELVE = [[0, 1, PHI], [0, 1, -PHI], [0, -1, PHI], [0, -1, -PHI]].flatMap(([x, y, z]) => [[x, y, z], [y, z, x], [z, x, y]]);
+        // Fractions of a turn that step toward the golden angle. Each lines the points up in that many rows.
+        const ROWS = { 'none (golden angle)': 0, '5 rows': 144, '8 rows': 135, '13 rows': 138.4615, '21 rows': 137.1429, '34 rows': 137.6471, '55 rows': 137.4545, 'another angle': -1 };
 
         // ---- the address remembers the settings -------------------------------
-        const KEYS = { degree: 'l', first: 'a', second: 'b', amp: 'h', points: 'n', reach: 'd', lens: 'k', width: 'w', exposure: 'e', glow: 'g', gain: 'i', keep: 'c' };
+        const KEYS = {
+            degree: 'l', first: 'a', degree2: 'L', second: 'b', tilt: 't', lean: 'q', amp: 'h',
+            points: 'n', angle: 'f', drift: 'r', near: 'j', reach: 'd',
+            hit: 'x', spread: 'y', ring: 'z', rain: 'v',
+            lens: 'k', width: 'w', exposure: 'e', glow: 'g', gain: 'i', keep: 'c', tips: 'p', trails: 'u',
+        };
         const address = readAddress(KEYS, DEFAULTS);
         const writeAddress = addressWriter(KEYS, () => (piece.motion.playing ? [] : ['still']));
+        const fromAddress = Object.keys(address.found).length > 0;
 
+        const chime = new Chime();
         let piece;
         try {
-            piece = new Heliophase($('c'), { params: { ...DEFAULTS, ...address.found }, onChange: (params) => writeAddress(params) });
+            piece = new Heliophase($('c'), {
+                params: { ...DEFAULTS, ...address.found },
+                onChange: (params) => writeAddress(params),
+                onStrike: (ring, seen, fallen) => {
+                    if (!fallen) since = 0; // a strike by hand keeps the tour on this shape a while longer
+                    chime.ring(ring.share, seen, ring.strength / 1.5);
+                },
+            });
         } catch (error) {
             say('This piece needs WebGL 2, which this browser did not provide.', 0);
             throw error;
         }
         window.piece = piece; // for tinkering from the console
+        window.chime = chime;
         if (address.flags.has('still') || prefersStill()) piece.motion.playing = false;
         if (address.flags.has('about')) $('about-details').open = true;
 
         // ---- controls ------------------------------------------------------------
+        const SAME = 'same as the first';
         const ui = {
+            preset: fromAddress ? '' : 'Sunburst',
             ...piece.params,
+            other: piece.params.degree2 < 0 ? SAME : piece.params.degree2, // the second harmonic's degree, as the menu shows it
+            rows: 0,
+            sound: false, volume: 0.6,
+            strike: () => piece.strike(),
+            twelve: () => piece.strikeAll(TWELVE),
             frame: () => piece.frame(),
             save: () => { piece.still(); savePicture($('c'), 'heliophase.png').then(() => say('Saved heliophase.png.')); },
             film: () => toggleFilm(),
             link: async () => { writeAddress(piece.params); await writeAddress.settled(); copyAddress(say); },
         };
-        const push = () => {
-            piece.set({ degree: ui.degree, first: ui.first, second: ui.second, amp: ui.amp, points: ui.points, reach: ui.reach, lens: ui.lens, width: ui.width, exposure: ui.exposure, glow: ui.glow, gain: ui.gain, keep: ui.keep });
-        };
         const gui = new GUI({ title: 'Controls' });
         window.controls = gui;
+        /** The controls changed: tell the piece. */
+        function push() {
+            stopTour();
+            ui.degree2 = ui.other === SAME ? -1 : +ui.other;
+            piece.set(Object.fromEntries(Object.keys(DEFAULTS).map((key) => [key, ui[key]])));
+            showRows();
+            clearTimeout(looking);
+            looking = setTimeout(lookForLines, 350);
+        }
+        // Some settings leave nothing to draw. Say why, since a black page explains nothing.
+        let looking = null;
+        function lookForLines() {
+            const p = piece.params;
+            if (p.amp === 0) say(piece.rings.length ? '' : 'With no height the star is at rest. Strike it.', 8);
+            else if (piece.lineCount() < 0.002 * piece.lines) say('Almost no lines: this wave moves neighboring points the same way. Try another order <i>m</i> or another angle.', 10);
+        }
+        /** Show which row count, if any, the angle matches. */
+        function showRows() {
+            const match = Object.values(ROWS).find((angle) => angle && Math.abs(angle - ui.angle) < 0.006);
+            ui.rows = match ?? (Math.abs(ui.angle - GOLDEN_ANGLE) < 0.006 ? 0 : -1);
+            rowsControl?.updateDisplay();
+        }
+        /** The piece changed: show it in the controls. */
+        function pull() {
+            Object.assign(ui, piece.params);
+            ui.other = ui.degree2 < 0 ? SAME : ui.degree2;
+            showRows();
+            gui.controllersRecursive().forEach((control) => control.updateDisplay());
+        }
+        function show(name) {
+            const { view = 14, turn = 0, ...shape } = { ...DEFAULTS, ...PRESETS[name] };
+            piece.hush();
+            piece.settle();
+            piece.motion.turn = turn;
+            piece.turned = 0;
+            piece.set(shape);
+            piece.frame(view);
+            ui.preset = name;
+            pull();
+        }
+        gui.add(ui, 'preset', ['', ...Object.keys(PRESETS)]).name('start from').onChange((name) => {
+            if (!PRESETS[name]) return;
+            stopTour();
+            show(name);
+        });
 
         const wave = gui.addFolder('Wave');
         wave.add(ui, 'degree', 0, 30, 1).name('degree l').onChange(push);
         wave.add(ui, 'first', 0, 30, 1).name('first order m').onChange(push);
+        wave.add(ui, 'other', [SAME, ...Array.from({ length: 31 }, (_, l) => l)]).name('second degree').onChange(push);
         wave.add(ui, 'second', 0, 30, 1).name('second order m').onChange(push);
+        wave.add(ui, 'tilt', 0, 180, 0.5).name('lean, °').onChange(push);
         wave.add(ui, 'amp', 0, 1, 0.01).name('height').onChange(push);
 
-        const motion = gui.addFolder('Motion');
+        const sunflower = gui.addFolder('Sunflower');
+        sunflower.add(ui, 'angle', 0, 180, 0.01).name('angle between points, °').onChange(push);
+        const rowsControl = sunflower.add(ui, 'rows', ROWS).name('rows of points').onChange((angle) => {
+            if (angle < 0) return;
+            ui.angle = angle || GOLDEN_ANGLE;
+            push();
+            pull();
+        });
+        sunflower.add(ui, 'points', 500, 6000, 100).name('points').onFinishChange(push);
+        sunflower.add(ui, 'near', 1, 40, 1).name('nearest neighbor').onFinishChange(() => { ui.reach = Math.max(ui.reach, ui.near); push(); pull(); });
+        sunflower.add(ui, 'reach', 1, 40, 1).name('farthest neighbor').onFinishChange(() => { ui.near = Math.min(ui.near, ui.reach); push(); pull(); });
+
+        const strike = gui.addFolder('Strike');
+        strike.add(ui, 'hit', 0.1, 3, 0.05).name('strength').onChange(push);
+        strike.add(ui, 'spread', 6, 40, 0.5).name('width, °').onChange(push);
+        strike.add(ui, 'ring', 1, 20, 0.1).name('ringing, s').onChange(push);
+        strike.add(ui, 'rain', 0, 4, 0.05).name('rain, strikes/s').onChange(push);
+        const soundControl = strike.add(ui, 'sound').name('sound').onChange(async (on) => {
+            if (!on) { chime.sleep(); return; }
+            try {
+                await chime.wake();
+                say('Sound is on. Strike the star.');
+            } catch {
+                ui.sound = false;
+                soundControl.updateDisplay();
+                say('This browser would not start the sound.');
+            }
+        });
+        if (!Chime.possible) soundControl.disable();
+        strike.add(ui, 'volume', 0, 1, 0.01).name('volume').onChange((value) => { chime.volume = value; });
+        strike.add(ui, 'strike').name('Strike somewhere');
+        strike.add(ui, 'twelve').name('Strike twelve places at once');
+
+        // ---- the tour: left alone, the piece moves on to another shape every so often ----
+        const tour = { on: !fromAddress && piece.motion.playing, dwell: 24 };
+        let since = 0, changing = false, before = performance.now();
+        function stopTour() {
+            if (!tour.on) return;
+            tour.on = false;
+            tourControl?.updateDisplay();
+        }
+        function fade(target, ms) {
+            return new Promise((resolve) => {
+                const from = piece.level, started = performance.now();
+                const step = (now) => {
+                    const k = Math.min(1, (now - started) / ms);
+                    piece.level = from + (target - from) * k * k * (3 - 2 * k);
+                    piece.invalidate();
+                    if (k < 1) requestAnimationFrame(step); else resolve();
+                };
+                requestAnimationFrame(step);
+            });
+        }
+        async function moveOn() {
+            const names = Object.keys(PRESETS);
+            const name = names[(names.indexOf(ui.preset) + 1) % names.length];
+            changing = true;
+            await fade(0, 900);
+            if (tour.on) { show(name); say(`<b>${name}</b>`, 6); }
+            await fade(1, 1300);
+            changing = false;
+        }
+        function tick(now) {
+            requestAnimationFrame(tick);
+            const dt = Math.min(1, (now - before) / 1000);
+            before = now;
+            if (!tour.on || !piece.motion.playing || document.hidden || changing) return;
+            since += dt;
+            if (since >= tour.dwell) { since = 0; moveOn(); }
+        }
+        requestAnimationFrame(tick);
+
+        const motion = gui.addFolder('Motion').close();
         const wake = () => { piece.invalidate(); writeAddress(piece.params); };
         const playControl = motion.add(piece.motion, 'playing').name('play').onChange(wake);
+        const tourControl = motion.add(tour, 'on').name('tour the shapes').onChange(() => { since = 0; });
+        motion.add(tour, 'dwell', 8, 120, 1).name('seconds per shape');
         motion.add(piece.motion, 'trade', 0, 3, 0.01).name('trade').onChange(wake);
         motion.add(piece.motion, 'spin', -3, 3, 0.01).name('spin').onChange(wake);
+        motion.add(ui, 'lean', -30, 30, 0.5).name('lean swings, °/s').onChange(push);
+        motion.add(ui, 'drift', -0.5, 0.5, 0.005).name('angle creeps, °/min').onChange(push);
 
         const fourth = gui.addFolder('Four dimensions').close();
-        fourth.add(piece.motion, 'turn', 0, 1, 0.001).name('turn').onChange(wake);
+        const turnControl = fourth.add(piece.motion, 'turn', 0, 1, 0.001).name('turn').onChange(() => { stopTour(); wake(); });
         fourth.add(ui, 'lens', 0, 1.8, 0.01).name('lens').onChange(push);
 
         const look = gui.addFolder('Look').close();
-        look.add(ui, 'points', 500, 6000, 100).name('points').onFinishChange(push);
-        look.add(ui, 'reach', 5, 40, 1).name('neighbors').onFinishChange(push);
         look.add(ui, 'width', 0.4, 3, 0.05).name('line width').onChange(push);
         look.add(ui, 'gain', 0.02, 0.6, 0.005).name('line light').onChange(push);
+        look.add(ui, 'tips', 0, 3, 0.05).name('glints').onChange(push);
+        look.add(ui, 'trails', 0, 3, 0.05).name('afterglow, s').onChange(push);
         look.add(ui, 'keep', 0, 1, 0.01).name('hold the gold').onChange(push);
         look.add(ui, 'exposure', 0.2, 3, 0.01).name('exposure').onChange(push);
         look.add(ui, 'glow', 0, 3, 0.01).name('halo').onChange(push);
@@ -155,7 +340,8 @@
         const filmControl = keep.add(ui, 'film').name('Record a film');
         if (!Film.possible) filmControl.disable();
         keep.add(ui, 'link').name('Copy a link to these settings');
-        if (matchMedia('(max-width: 720px)').matches) gui.close();
+        if (small) gui.close();
+        showRows();
 
         const film = new Film($('c'));
         async function toggleFilm() {
@@ -191,7 +377,7 @@
             say(piece.motion.playing ? 'Moving.' : 'At rest.', 3);
         });
 
-        say(HINT, 9);
+        say(HINT, 10);
     </script>
 </body>
 

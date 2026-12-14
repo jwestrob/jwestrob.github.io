@@ -87,9 +87,15 @@ On every piece `#still` starts paused, `#about` opens the notes, and
   page carries its own data and script.
 - **Heliophase** (`heliophase.html`, `assets/js/heliophase.js`): a sunflower
   lattice of points pushed in and out by two spherical harmonics, with a line
-  between spiral neighbors the wave moves in opposite directions. Every
-  candidate line is an instance on the GPU; the vertex shader places both ends
-  and drops the line when they moved the same way.
+  between spiral neighbors the wave moves in opposite directions. The wave's
+  height at every point is worked out on the CPU each frame and handed to the
+  GPU in a small float texture. Every candidate line is an instance that looks
+  up its two ends there and is dropped when they moved the same way. A click
+  strikes the star: the bump is a sum of zonal harmonics, each swinging at its
+  own rate, tabulated once per strike per frame. `assets/js/chime.js` plays a
+  strike as sine tones at those same rates. The angle of the lattice is a
+  setting; at the golden angle, with the other defaults, the picture is the
+  original starburst.
 - **Hyperspin** (`hyperspin.html`, `assets/js/hyperspin.js`): spin waves drawn
   as threads on the 3-sphere. Threads are circles (Hopf fibers) or torus knots.
   The wave comes from two coupled spins (a Clebsch–Gordan series) or from stars
