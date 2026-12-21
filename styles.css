@@ -992,6 +992,125 @@ body:has(.hero) .site-footer::before {
   margin-top: 4px;
 }
 
+/* Blog: date on the left, title and text on the right. */
+
+.post-list {
+  border-top: 1px solid var(--gold-rule);
+}
+
+.row--post {
+  grid-template-columns: var(--side) minmax(0, 1fr);
+}
+
+.row--post .row-meta {
+  text-align: left;
+}
+
+.row--post .row-name,
+.row--post .row-desc {
+  display: block;
+}
+
+.row--post .row-desc {
+  max-width: 46rem;
+  margin-top: 6px;
+}
+
+.post,
+.post-head {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 40px var(--gap);
+}
+
+.post {
+  padding-top: 56px;
+}
+
+.post-head {
+  grid-column: 1 / -1;
+}
+
+.post-head h1 {
+  max-width: 46rem;
+  font-size: clamp(38px, 4vw, 54px);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.015em;
+}
+
+.post-body,
+.post-back {
+  min-width: 0;
+  grid-column: 2;
+}
+
+.post-body > * {
+  margin: 0;
+}
+
+.post-body > * + * {
+  margin-top: 0.9em;
+}
+
+.post-body > * + h2 {
+  margin-top: 1.7em;
+  font-size: 30px;
+}
+
+.post-body > * + h3 {
+  margin-top: 1.5em;
+  font-size: 24px;
+}
+
+.post-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.post-body blockquote {
+  padding-left: 22px;
+  border-left: 2px solid var(--accent);
+  color: var(--slate);
+}
+
+.post-body code {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8em;
+}
+
+.post-body pre {
+  padding: 20px 22px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--accent);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.post-body pre code {
+  font-size: inherit;
+}
+
+.post-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.post-body th,
+.post-body td {
+  padding: 8px 24px 8px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.post-body hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
 /* Redirect stubs */
 
 .redirect-page {
@@ -1011,6 +1130,8 @@ body:has(.hero) .site-footer::before {
   .about,
   .papers,
   .project,
+  .post,
+  .post-head,
   .page-head {
     grid-template-columns: 1fr;
   }
@@ -1048,11 +1169,23 @@ body:has(.hero) .site-footer::before {
     text-align: left;
   }
 
-  .row--paper {
+  .row--paper,
+  .row--post {
     grid-template-columns: 1fr;
   }
 
-  .row--paper .row-meta {
+  .row--paper .row-meta,
+  .row--post .row-meta {
+    grid-column: 1;
+  }
+
+  .post,
+  .post-head {
+    gap: 20px;
+  }
+
+  .post-body,
+  .post-back {
     grid-column: 1;
   }
 

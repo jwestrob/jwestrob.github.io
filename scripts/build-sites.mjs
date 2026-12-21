@@ -38,6 +38,7 @@ const PUBLIC_DIRECTORIES = [
   "about",
   "projects",
   "publications",
+  "blog",
   "writing",
   "cv",
   "art",

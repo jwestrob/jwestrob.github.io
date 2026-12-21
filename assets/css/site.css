@@ -132,6 +132,27 @@ h1 {
   color: #fbf6e8
 }
 
+/* Phones: name above the menu, both inside the fixed header height. */
+@media (max-width: 600px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px
+  }
+
+  .brand {
+    font-size: 17px;
+    line-height: 1.2
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    gap: 20px;
+    line-height: 1.4
+  }
+}
+
 .header-actions {
   margin-left: auto;
   display: flex;

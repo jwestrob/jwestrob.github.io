@@ -6,6 +6,7 @@ A small, dependency-free static site. Each main route is its own HTML document:
 - `/about/` — brief bio, work history, and contact details
 - `/projects/` — Sharur, giant proteins, Talea, ELSA, Aksha, and Gaia
 - `/publications/` — Google Scholar-backed papers
+- `/blog/` — posts, generated from Markdown in `posts/`
 - `/art/` — browser experiments, each with a thumbnail in `assets/images/art/`
 
 `/contact/` redirects to the contact section of `/about/`.
@@ -19,6 +20,24 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:8000/`.
+
+## Blog
+
+Write a post as `posts/YYYY-MM-DD-some-slug.md`:
+
+```markdown
+---
+title: The title
+description: One sentence for the blog list and search results.
+---
+
+Text in Markdown.
+```
+
+Then run `npm run blog` (needs `pip install markdown`) and commit both `posts/`
+and `blog/`. The post appears at `/blog/some-slug/`. Every run regenerates
+`blog/` and the blog entries in `sitemap.xml`, so edit only the Markdown. Put
+images in `assets/images/blog/` and link them as `/assets/images/blog/name.png`.
 
 ## Google Scholar data
 
