@@ -11,7 +11,7 @@ export class Quasicrystal {
             structure: "Icosahedral",
             radius: 13.0,
             perpWin: 1.5,
-            speed: 1.0,
+            speed: 0.25,
             phason: 0.0,
             useVertexColors: false,
             // Slicing Params
@@ -231,7 +231,7 @@ export class Quasicrystal {
 
             <div class="qc-row">
                 <label>ROTATION SPEED</label>
-                <input type="range" id="qc-speed" class="qc-range" min="0" max="5" step="0.1" value="${this.params.speed}">
+                <input type="range" id="qc-speed" class="qc-range" min="0" max="5" step="0.05" value="${this.params.speed}">
             </div>
 
             <button id="qc-render" class="qc-btn">RE-RENDER</button>
