@@ -4,23 +4,22 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 export class Quasicrystal {
     constructor(containerElement) {
         this.container = containerElement;
-        this.workers = [];
-        
+        this.worker = null;
+        this.workerURL = null;
+
         this.params = {
             structure: "Icosahedral",
             radius: 13.0,
-            density: 100000,
-            chunkSize: 20000,
+            perpWin: 1.5,
             speed: 1.0,
             phason: 0.0,
-            useVertexColors: false, 
+            useVertexColors: false,
             // Slicing Params
             sliceEnabled: false,
             sliceAxis: 'z', // x, y, or z
             slicePos: 0.0,
             sliceThickness: 1.0,
-            autoScan: false,
-            concurrency: navigator.hardwareConcurrency || 4
+            autoScan: false
         };
 
         // Math Constants
@@ -31,12 +30,12 @@ export class Quasicrystal {
         this.STRUCTURES = {
             Icosahedral: {
                 dim: 6,
-                P: v(1, PHI, 0, -1, -PHI, 0,
-                     PHI, 0, 1, -PHI, 0, -1,
-                     0, 1, PHI, 0, -1, -PHI),
+                P: v(1, PHI, 0, 1, -PHI, 0,
+                     PHI, 0, 1, -PHI, 0, 1,
+                     0, 1, PHI, 0, 1, -PHI),
                 W: v(-PHI, 1, 0, -PHI, -1, 0,
                      0, -PHI, 1, 0, -PHI, -1,
-                     1, 0, -PHI, 1, 0, -PHI)
+                     1, 0, -PHI, -1, 0, -PHI)
             }
         };
 
@@ -73,14 +72,8 @@ export class Quasicrystal {
 
         // --- GEOMETRY ---
         this.geometry = new THREE.BufferGeometry();
-        this.maxPoints = 1000000; 
-        
-        this.positions = new Float32Array(this.maxPoints * 3);
-        this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
-        
-        this.colors = new Float32Array(this.maxPoints * 3);
-        this.geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
-
+        this.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+        this.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(0), 3));
         this.geometry.setDrawRange(0, 0);
 
         // --- MATERIAL ---
@@ -188,10 +181,10 @@ export class Quasicrystal {
             <div class="qc-row">
                 <label>DENSITY</label>
                 <select id="qc-density" class="qc-input">
-                    <option value="50000">Low (50k)</option>
-                    <option value="100000" selected>Med (100k)</option>
-                    <option value="250000">High (250k)</option>
-                    <option value="500000">Ultra (500k)</option>
+                    <option value="1.1">Low (Sparse)</option>
+                    <option value="1.5" selected>Med (Standard)</option>
+                    <option value="1.9">High (Dense)</option>
+                    <option value="2.3">Ultra (Dense+)</option>
                 </select>
             </div>
             <div class="qc-row">
@@ -316,8 +309,10 @@ export class Quasicrystal {
         });
 
         this.panel.querySelector('#qc-render').addEventListener('click', () => {
-            this.params.radius = parseFloat(this.panel.querySelector('#qc-radius').value);
-            this.params.density = parseInt(this.panel.querySelector('#qc-density').value);
+            const radius = parseFloat(this.panel.querySelector('#qc-radius').value);
+            this.params.radius = Number.isFinite(radius) ? Math.max(1, Math.min(50, radius)) : 13.0;
+            this.panel.querySelector('#qc-radius').value = this.params.radius;
+            this.params.perpWin = parseFloat(this.panel.querySelector('#qc-density').value);
             this.startBuild();
         });
 
@@ -348,155 +343,266 @@ export class Quasicrystal {
     }
 
     startBuild() {
-        this.workers.forEach(w => w.terminate());
-        this.workers = [];
+        if (this.worker) {
+            this.worker.terminate();
+            this.worker = null;
+        }
+        if (this.workerURL) {
+            URL.revokeObjectURL(this.workerURL);
+            this.workerURL = null;
+        }
 
         this.acceptedCount = 0;
         this.geometry.setDrawRange(0, 0);
-        
+
         this.progressBar.style.width = '0%';
         this.renderBtn.disabled = true;
-        this.renderBtn.textContent = "INITIALIZING...";
-        
+        this.renderBtn.textContent = "GENERATING...";
+
         this.updateMaterialMode();
         this.updateCameraZoom();
-        
-        const optimalRange = Math.ceil(this.params.radius) + 1;
-        
-        // Also update the UI range slider min/max to match the new radius
+
+        // Update the UI range slider min/max to match the new radius
         const posSlider = this.panel.querySelector('#qc-slice-pos');
         posSlider.min = -this.params.radius;
         posSlider.max = this.params.radius;
 
         const workerCode = `
+            function inv3x3(m) {
+                const a = m[0], b = m[1], c = m[2];
+                const d = m[3], e = m[4], f = m[5];
+                const g = m[6], h = m[7], i = m[8];
+                const A = e*i - f*h, B = -(d*i - f*g), C = d*h - e*g;
+                const D = -(b*i - c*h), E = a*i - c*g, F = -(a*h - b*g);
+                const G = b*f - c*e, H = -(a*f - c*d), I = a*e - b*d;
+                const det = a*A + b*B + c*C;
+                return [A/det, D/det, G/det, B/det, E/det, H/det, C/det, F/det, I/det];
+            }
+
             onmessage = e => {
-                const { dim, P, W, range, perpWin, clipR, chunk, phason, seed } = e.data;
-                const row = (arr, i) => arr.slice(i*dim, (i+1)*dim);
-                const P0=row(P,0), P1=row(P,1), P2=row(P,2);
-                const W0=row(W,0), W1=row(W,1), W2=row(W,2);
+                const { P, W, perpWin, clipR, phason } = e.data;
+                const P0 = P.slice(0, 6), P1 = P.slice(6, 12), P2 = P.slice(12, 18);
+                const W0 = W.slice(0, 6), W1 = W.slice(6, 12), W2 = W.slice(12, 18);
+
                 const perpWinSq = perpWin * perpWin;
                 const clipRSq = clipR * clipR;
-                const range2 = range * 2 + 1;
 
-                let pointsFound = 0;
-                let batch = new Float32Array(chunk * 6);
-                const v = new Int16Array(dim);
-                let s = seed;
+                // Because [P; W][P; W]^T = 2*I_6, any valid lattice vector v satisfies
+                // ||v - c||^2 = 0.5*(||P v||^2 + ||W v + ph||^2) <= 0.5*(clipR^2 + perpWin^2)
+                // with c = -0.5 * W^T * [phason, phason, phason].
+                const c = new Float64Array(6);
+                for (let i = 0; i < 6; i++) {
+                    c[i] = -0.5 * phason * (W0[i] + W1[i] + W2[i]);
+                }
 
-                while (true) {
-                    for(let i=0; i<dim; i++) {
-                        s ^= s << 13; s ^= s >> 17; s ^= s << 5;
-                        v[i] = (((s >>> 0) * 2.3283064365386963e-10) * range2 | 0) - range;
+                const vNormSqMax = 0.5 * (clipRSq + perpWinSq) + 1e-9;
+                const halfW = 0.5 * (clipR + perpWin) + 1e-9;
+
+                // Invert the right 3x3 block W_R so (v3, v4, v5) are tightly bounded for each (v0, v1, v2).
+                const invWR = inv3x3([
+                    W0[3], W0[4], W0[5],
+                    W1[3], W1[4], W1[5],
+                    W2[3], W2[4], W2[5]
+                ]);
+                const inv00 = invWR[0], inv01 = invWR[1], inv02 = invWR[2];
+                const inv10 = invWR[3], inv11 = invWR[4], inv12 = invWR[5];
+                const inv20 = invWR[6], inv21 = invWR[7], inv22 = invWR[8];
+
+                const rad3 = Math.hypot(inv00, inv01, inv02) * perpWin + 1e-9;
+                const rad4 = Math.hypot(inv10, inv11, inv12) * perpWin + 1e-9;
+                const rad5 = Math.hypot(inv20, inv21, inv22) * perpWin + 1e-9;
+
+                let capacity = 32768;
+                let positions = new Float32Array(capacity * 3);
+                let colors = new Float32Array(capacity * 3);
+                let count = 0;
+
+                const sMax = Math.min(halfW, Math.sqrt(vNormSqMax));
+                const lo0 = Math.ceil(c[0] - sMax);
+                const hi0 = Math.floor(c[0] + sMax);
+                const totalSteps = Math.max(1, hi0 - lo0 + 1);
+                let lastPct = 0;
+
+                for (let v0 = lo0; v0 <= hi0; v0++) {
+                    const d0 = v0 - c[0];
+                    const r0 = vNormSqMax - d0 * d0;
+                    if (r0 < 0) continue;
+
+                    const s0 = Math.min(halfW, Math.sqrt(r0));
+                    const lo1 = Math.ceil(c[1] - s0);
+                    const hi1 = Math.floor(c[1] + s0);
+                    const wx0 = phason + W0[0] * v0;
+                    const wy0 = phason + W1[0] * v0;
+                    const wz0 = phason + W2[0] * v0;
+                    const px0 = P0[0] * v0;
+                    const py0 = P1[0] * v0;
+                    const pz0 = P2[0] * v0;
+
+                    for (let v1 = lo1; v1 <= hi1; v1++) {
+                        const d1 = v1 - c[1];
+                        const r1 = r0 - d1 * d1;
+                        if (r1 < 0) continue;
+
+                        const s1 = Math.min(halfW, Math.sqrt(r1));
+                        const lo2 = Math.ceil(c[2] - s1);
+                        const hi2 = Math.floor(c[2] + s1);
+                        const wx1 = wx0 + W0[1] * v1;
+                        const wy1 = wy0 + W1[1] * v1;
+                        const wz1 = wz0 + W2[1] * v1;
+                        const px1 = px0 + P0[1] * v1;
+                        const py1 = py0 + P1[1] * v1;
+                        const pz1 = pz0 + P2[1] * v1;
+
+                        for (let v2 = lo2; v2 <= hi2; v2++) {
+                            const d2 = v2 - c[2];
+                            if (r1 - d2 * d2 < 0) continue;
+
+                            const wx2 = wx1 + W0[2] * v2;
+                            const wy2 = wy1 + W1[2] * v2;
+                            const wz2 = wz1 + W2[2] * v2;
+                            const px2 = px1 + P0[2] * v2;
+                            const py2 = py1 + P1[2] * v2;
+                            const pz2 = pz1 + P2[2] * v2;
+
+                            const c3 = -(inv00 * wx2 + inv01 * wy2 + inv02 * wz2);
+                            const c4 = -(inv10 * wx2 + inv11 * wy2 + inv12 * wz2);
+                            const c5 = -(inv20 * wx2 + inv21 * wy2 + inv22 * wz2);
+
+                            const lo3 = Math.ceil(c3 - rad3), hi3 = Math.floor(c3 + rad3);
+                            const lo4 = Math.ceil(c4 - rad4), hi4 = Math.floor(c4 + rad4);
+                            const lo5 = Math.ceil(c5 - rad5), hi5 = Math.floor(c5 + rad5);
+
+                            for (let v3 = lo3; v3 <= hi3; v3++) {
+                                const wx3 = wx2 + W0[3] * v3;
+                                const wy3 = wy2 + W1[3] * v3;
+                                const wz3 = wz2 + W2[3] * v3;
+                                const px3 = px2 + P0[3] * v3;
+                                const py3 = py2 + P1[3] * v3;
+                                const pz3 = pz2 + P2[3] * v3;
+
+                                for (let v4 = lo4; v4 <= hi4; v4++) {
+                                    const wx4 = wx3 + W0[4] * v4;
+                                    const wSq0 = wx4 * wx4;
+                                    if (wSq0 > perpWinSq) continue;
+
+                                    const wy4 = wy3 + W1[4] * v4;
+                                    const wz4 = wz3 + W2[4] * v4;
+                                    const px4 = px3 + P0[4] * v4;
+                                    const py4 = py3 + P1[4] * v4;
+                                    const pz4 = pz3 + P2[4] * v4;
+
+                                    for (let v5 = lo5; v5 <= hi5; v5++) {
+                                        const wy = wy4 + W1[5] * v5;
+                                        let wDistSq = wSq0 + wy * wy;
+                                        if (wDistSq > perpWinSq) continue;
+
+                                        const wz = wz4 + W2[5] * v5;
+                                        wDistSq += wz * wz;
+                                        if (wDistSq > perpWinSq) continue;
+
+                                        const px = px4 + P0[5] * v5;
+                                        const py = py4 + P1[5] * v5;
+                                        const pz = pz4 + P2[5] * v5;
+                                        if (px * px + py * py + pz * pz > clipRSq) continue;
+
+                                        if (count === capacity) {
+                                            capacity *= 2;
+                                            const nextPos = new Float32Array(capacity * 3);
+                                            nextPos.set(positions);
+                                            positions = nextPos;
+                                            const nextCol = new Float32Array(capacity * 3);
+                                            nextCol.set(colors);
+                                            colors = nextCol;
+                                        }
+
+                                        const t = Math.sqrt(wDistSq) / perpWin;
+                                        let r, g, b;
+                                        if (t < 0.5) {
+                                            const localT = t * 2.0;
+                                            r = 0.5 * localT;
+                                            g = 1.0 - localT;
+                                            b = 1.0;
+                                        } else {
+                                            const localT = (t - 0.5) * 2.0;
+                                            r = 0.5 + 0.5 * localT;
+                                            g = 0.0;
+                                            b = 1.0 - 0.8 * localT;
+                                        }
+
+                                        const idx = count * 3;
+                                        positions[idx] = px;
+                                        positions[idx + 1] = py;
+                                        positions[idx + 2] = pz;
+                                        colors[idx] = r;
+                                        colors[idx + 1] = g;
+                                        colors[idx + 2] = b;
+                                        count++;
+                                    }
+                                }
+                            }
+                        }
                     }
 
-                    let wx = phason + W0[0]*v[0] + W0[1]*v[1] + W0[2]*v[2] + W0[3]*v[3] + W0[4]*v[4] + W0[5]*v[5];
-                    let wDistSq = wx*wx;
-                    if (wDistSq > perpWinSq) continue;
-
-                    let wy = phason + W1[0]*v[0] + W1[1]*v[1] + W1[2]*v[2] + W1[3]*v[3] + W1[4]*v[4] + W1[5]*v[5];
-                    wDistSq += wy*wy;
-                    if (wDistSq > perpWinSq) continue;
-
-                    let wz = phason + W2[0]*v[0] + W2[1]*v[1] + W2[2]*v[2] + W2[3]*v[3] + W2[4]*v[4] + W2[5]*v[5];
-                    wDistSq += wz*wz;
-                    if (wDistSq > perpWinSq) continue;
-
-                    let px = P0[0]*v[0] + P0[1]*v[1] + P0[2]*v[2] + P0[3]*v[3] + P0[4]*v[4] + P0[5]*v[5];
-                    let py = P1[0]*v[0] + P1[1]*v[1] + P1[2]*v[2] + P1[3]*v[3] + P1[4]*v[4] + P1[5]*v[5];
-                    let pz = P2[0]*v[0] + P2[1]*v[1] + P2[2]*v[2] + P2[3]*v[3] + P2[4]*v[4] + P2[5]*v[5];
-                    
-                    if (px*px + py*py + pz*pz > clipRSq) continue;
-
-                    const t = Math.sqrt(wDistSq) / perpWin;
-                    let r, g, b;
-                    if (t < 0.5) {
-                        const localT = t * 2.0;
-                        r = 0.0 * (1-localT) + 0.5 * localT;
-                        g = 1.0 * (1-localT) + 0.0 * localT;
-                        b = 1.0 * (1-localT) + 1.0 * localT;
-                    } else {
-                        const localT = (t - 0.5) * 2.0;
-                        r = 0.5 * (1-localT) + 1.0 * localT;
-                        g = 0.0 * (1-localT) + 0.0 * localT;
-                        b = 1.0 * (1-localT) + 0.2 * localT;
-                    }
-
-                    const idx = pointsFound * 6;
-                    batch[idx]=px; batch[idx+1]=py; batch[idx+2]=pz;
-                    batch[idx+3]=r; batch[idx+4]=g; batch[idx+5]=b;
-
-                    pointsFound++;
-                    if (pointsFound === chunk) {
-                        postMessage({ type: 'chunk', buffer: batch.buffer }, [batch.buffer]);
-                        batch = new Float32Array(chunk * 6);
-                        pointsFound = 0;
+                    const pct = Math.floor(((v0 - lo0 + 1) / totalSteps) * 100);
+                    if (pct >= lastPct + 10 && pct < 100) {
+                        lastPct = pct;
+                        postMessage({ type: 'progress', progress: pct });
                     }
                 }
+
+                const outPos = positions.slice(0, count * 3);
+                const outCol = colors.slice(0, count * 3);
+                postMessage(
+                    { type: 'done', count, positions: outPos.buffer, colors: outCol.buffer },
+                    [outPos.buffer, outCol.buffer]
+                );
             };
         `;
 
         const blob = new Blob([workerCode], { type: "text/javascript" });
-        const blobURL = URL.createObjectURL(blob);
+        this.workerURL = URL.createObjectURL(blob);
         const cfg = this.STRUCTURES[this.params.structure];
 
-        for (let i = 0; i < this.params.concurrency; i++) {
-            const worker = new Worker(blobURL);
-            worker.onmessage = (e) => this.handleWorkerMessage(e);
-            const seed = Math.floor(Math.random() * 4294967296) + i;
-            worker.postMessage({
-                dim: cfg.dim, P: cfg.P, W: cfg.W,
-                range: optimalRange,
-                perpWin: 1.5,
-                clipR: this.params.radius,
-                phason: this.params.phason,
-                chunk: this.params.chunkSize,
-                seed: seed
-            });
-            this.workers.push(worker);
-        }
+        const worker = new Worker(this.workerURL);
+        worker.onmessage = (e) => this.handleWorkerMessage(e);
+        worker.postMessage({
+            P: cfg.P,
+            W: cfg.W,
+            perpWin: this.params.perpWin,
+            clipR: this.params.radius,
+            phason: this.params.phason
+        });
+        this.worker = worker;
     }
 
     handleWorkerMessage(e) {
-        if (this.acceptedCount >= this.params.density) return;
+        if (e.data.type === 'progress') {
+            this.progressBar.style.width = `${e.data.progress}%`;
+            this.renderBtn.textContent = `GENERATING... ${e.data.progress}%`;
+            return;
+        }
 
-        if (e.data.type === 'chunk') {
-            const chunkData = new Float32Array(e.data.buffer);
-            const pointsInChunk = chunkData.length / 6;
-            
-            const posArr = this.geometry.attributes.position.array;
-            const colArr = this.geometry.attributes.color.array;
-            
-            const remaining = this.params.density - this.acceptedCount;
-            const toAdd = Math.min(remaining, pointsInChunk);
-            
-            for(let i=0; i<toAdd; i++) {
-                const globalIdx = (this.acceptedCount + i) * 3;
-                const localIdx = i * 6;
-                
-                posArr[globalIdx]   = chunkData[localIdx];
-                posArr[globalIdx+1] = chunkData[localIdx+1];
-                posArr[globalIdx+2] = chunkData[localIdx+2];
-                
-                colArr[globalIdx]   = chunkData[localIdx+3];
-                colArr[globalIdx+1] = chunkData[localIdx+4];
-                colArr[globalIdx+2] = chunkData[localIdx+5];
-            }
+        if (e.data.type === 'done') {
+            const positions = new Float32Array(e.data.positions);
+            const colors = new Float32Array(e.data.colors);
+            this.acceptedCount = e.data.count;
 
-            this.acceptedCount += toAdd;
-
-            this.geometry.attributes.position.needsUpdate = true;
-            this.geometry.attributes.color.needsUpdate = true;
+            this.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            this.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             this.geometry.setDrawRange(0, this.acceptedCount);
+            this.geometry.computeBoundingSphere();
 
-            const progress = Math.round((this.acceptedCount / this.params.density) * 100);
-            this.progressBar.style.width = `${progress}%`;
-            this.renderBtn.textContent = `GENERATING... ${progress}%`;
+            this.progressBar.style.width = '100%';
+            this.renderBtn.disabled = false;
+            this.renderBtn.textContent = "RE-RENDER";
 
-            if (this.acceptedCount >= this.params.density) {
-                this.workers.forEach(w => w.terminate());
-                this.workers = [];
-                this.renderBtn.disabled = false;
-                this.renderBtn.textContent = "RE-RENDER";
+            if (this.worker) {
+                this.worker.terminate();
+                this.worker = null;
+            }
+            if (this.workerURL) {
+                URL.revokeObjectURL(this.workerURL);
+                this.workerURL = null;
             }
         }
     }

@@ -20,12 +20,12 @@ const v = (...xs) => new Float32Array(xs.map(x => x / N));
 const STRUCTURES = {
   Icosahedral: {
     dim: 6,
-    P: v(1, PHI, 0, -1, -PHI, 0,
-      PHI, 0, 1, -PHI, 0, -1,
-      0, 1, PHI, 0, -1, -PHI),
+    P: v(1, PHI, 0, 1, -PHI, 0,
+      PHI, 0, 1, -PHI, 0, 1,
+      0, 1, PHI, 0, 1, -PHI),
     W: v(-PHI, 1, 0, -PHI, -1, 0,
       0, -PHI, 1, 0, -PHI, -1,
-      1, 0, -PHI, 1, 0, -PHI)
+      1, 0, -PHI, -1, 0, -PHI)
   },
   Octagonal: {
     dim: 4,
